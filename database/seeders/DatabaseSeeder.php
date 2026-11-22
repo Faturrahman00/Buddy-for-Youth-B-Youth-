@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Admin;
 use App\Models\DataAkademik;
-use App\Models\Konsultasi;
 use App\Models\ProgramStudi;
 use App\Models\Psikolog;
 use App\Models\Rekomendasi;
@@ -163,74 +162,7 @@ class DatabaseSeeder extends Seeder
         // 5. Soal Asesmen (42 Soal RIASEC) & Katalog Program Studi
         $this->call(SoalAsesmenRiasecSeeder::class);
 
-        // 6. Konsultasi Terpadu (1 Tabel Konsultasi Sesuai ERD)
-        // Sesi 1: Slot terbuka dibuka Psikolog Maya
-        Konsultasi::firstOrCreate(
-            [
-                'id_psikolog' => $psikolog1->id_psikolog,
-                'tanggal_konsultasi' => now()->addDays(2)->format('Y-m-d'),
-                'waktu_mulai' => '09:00:00',
-            ],
-            [
-                'id_siswa' => null,
-                'waktu_selesai' => '10:00:00',
-                'status_booking' => 'tersedia',
-                'link_zoom' => 'https://zoom.us/j/98765432199',
-            ]
-        );
-
-        // Sesi 2: Sesi bimbingan yang telah disetujui bersama Dimas Wicaksono
-        Konsultasi::firstOrCreate(
-            [
-                'id_psikolog' => $psikolog1->id_psikolog,
-                'tanggal_konsultasi' => now()->addDays(3)->format('Y-m-d'),
-                'waktu_mulai' => '13:30:00',
-            ],
-            [
-                'id_siswa' => $siswa1->id_siswa,
-                'tanggal_pengajuan' => now(),
-                'waktu_selesai' => '14:30:00',
-                'status_booking' => 'disetujui',
-                'catatan' => 'Ingin berkonsultasi mengenai pertimbangan memilih prodi Teknik Informatika vs Sistem Informasi.',
-                'link_zoom' => 'https://zoom.us/j/89123456789?pwd=byouthsession',
-            ]
-        );
-
-        // Sesi 3: Sesi lampau yang telah selesai bersama Dimas Wicaksono
-        Konsultasi::firstOrCreate(
-            [
-                'id_psikolog' => $psikolog1->id_psikolog,
-                'id_siswa' => $siswa1->id_siswa,
-                'tanggal_konsultasi' => now()->subDays(5)->format('Y-m-d'),
-                'waktu_mulai' => '10:00:00',
-            ],
-            [
-                'tanggal_pengajuan' => now()->subDays(7),
-                'waktu_selesai' => '11:00:00',
-                'status_booking' => 'selesai',
-                'catatan' => 'Siswa memiliki potensi penalaran kuantitatif dan logika komputasi yang sangat kuat. Direkomendasikan mengambil prodi Teknik Informatika sebagai opsi utama.',
-                'link_zoom' => 'https://zoom.us/j/89123456789',
-            ]
-        );
-
-        // Sesi 4: Pengajuan konsultasi menunggu konfirmasi (Siti Sarah Rahmawati)
-        Konsultasi::firstOrCreate(
-            [
-                'id_psikolog' => $psikolog2->id_psikolog,
-                'tanggal_konsultasi' => now()->addDays(4)->format('Y-m-d'),
-                'waktu_mulai' => '14:00:00',
-            ],
-            [
-                'id_siswa' => $siswa2->id_siswa,
-                'tanggal_pengajuan' => now(),
-                'waktu_selesai' => '15:00:00',
-                'status_booking' => 'menunggu',
-                'catatan' => 'Ingin menanyakan peluang karier lulusan Psikologi vs Manajemen Bisnis di era digital.',
-                'link_zoom' => 'https://zoom.us/j/77112233445',
-            ]
-        );
-
-        // 7. Asesmen & Rekomendasi Terpadu (Holland RIASEC Sesuai ERD)
+        // 6. Asesmen & Rekomendasi Terpadu (Holland RIASEC Sesuai ERD)
         // Sesi Asesmen 1: Dimas Wicaksono (I–R–C)
         $asesmen1 = SoalAsesmen::firstOrCreate(
             [

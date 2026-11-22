@@ -73,7 +73,7 @@
           Belum ada pengajuan baru
         @endif
       </span>
-      <a href="{{ route('psikolog.jadwal') }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
+      <a href="{{ route('psikolog.jadwal', ['tab' => 'pengajuan']) }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
         Tinjau Sekarang
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </a>
@@ -112,7 +112,7 @@
         @endif
       @else
         <span>Belum ada jadwal sesi</span>
-        <a href="{{ route('psikolog.jadwal') }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
+        <a href="{{ route('psikolog.jadwal', ['tab' => 'pengajuan']) }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
           + Buka Slot
         </a>
       @endif
@@ -206,7 +206,7 @@
 
           <div class="session-topic-box">
             <div class="session-topic-label">Topik Konseling &amp; Validasi</div>
-            <div class="session-topic-title">{{ $nextSession->catatan ?? 'Bimbingan Minat Bakat & Jurusan Perguruan Tinggi' }}</div>
+            <div class="session-topic-title">{{ $nextSession->topik_pembahasan ?? $nextSession->catatan ?? 'Bimbingan Minat Bakat & Jurusan Perguruan Tinggi' }}</div>
           </div>
 
           <div class="session-actions-bar">

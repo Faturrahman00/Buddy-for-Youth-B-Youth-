@@ -33,7 +33,7 @@ class AuthController extends Controller
             return $this->redirectBasedOnRole($user);
         }
 
-        return view('auth.login');
+        return view('auth.auth', ['mode' => 'login']);
     }
 
     /**
@@ -113,7 +113,7 @@ class AuthController extends Controller
             return $this->redirectBasedOnRole($user);
         }
 
-        return view('auth.register');
+        return view('auth.auth', ['mode' => 'register']);
     }
 
     /**
@@ -124,6 +124,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:siswa,email|unique:admin,email|unique:psikolog,email',
+            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'asal_sekolah' => 'required|string|max:255',
             'kelas' => 'required|string|in:10,11,12',
             'password' => 'required|string|min:8|confirmed',
@@ -135,6 +136,8 @@ class AuthController extends Controller
             'email.email' => 'Format email tidak valid.',
             'email.max' => 'Email maksimal 255 karakter.',
             'email.unique' => 'Email sudah terdaftar.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Jenis kelamin yang dipilih tidak valid.',
             'asal_sekolah.required' => 'Asal sekolah wajib diisi.',
             'asal_sekolah.string' => 'Asal sekolah harus berupa teks.',
             'asal_sekolah.max' => 'Asal sekolah maksimal 255 karakter.',
@@ -150,6 +153,7 @@ class AuthController extends Controller
             'nama' => $validated['name'],
             'email' => $validated['email'],
             'kata_sandi' => Hash::make($validated['password']),
+            'jenis_kelamin' => $validated['jenis_kelamin'],
             'sekolah' => $validated['asal_sekolah'],
             'kelas' => 'Kelas ' . $validated['kelas'],
             'semester' => 'Semester 5',

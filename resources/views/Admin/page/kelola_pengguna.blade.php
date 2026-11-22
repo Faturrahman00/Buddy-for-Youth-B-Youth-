@@ -27,7 +27,6 @@
             <option value="Semua Role" {{ request('role') == 'Semua Role' ? 'selected' : '' }}>Semua Role</option>
             <option value="siswa" {{ request('role') == 'siswa' ? 'selected' : '' }}>Siswa</option>
             <option value="psikolog" {{ request('role') == 'psikolog' ? 'selected' : '' }}>Psikolog</option>
-            <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>Admin</option>
         </select>
         
         <select name="status" onchange="this.form.submit()" style="padding: 10px 16px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: var(--c-white); color: var(--c-text-body); cursor: pointer;">
@@ -114,10 +113,12 @@
     </div>
 
     <!-- Pagination -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 13px; color: var(--c-text-muted); flex-wrap: wrap; gap: 12px;">
-        <span>Menampilkan {{ $users->firstItem() ?? 0 }} - {{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} akun pengguna</span>
+    <div class="table-pagination-footer" style="margin-top: 20px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #FAFCFE;">
+        <span class="pagination-info" style="font-size: 13px; color: var(--c-text-muted);">
+            Menampilkan <strong style="color: var(--c-text-heading);">{{ $users->firstItem() ?? 0 }}</strong> - <strong style="color: var(--c-text-heading);">{{ $users->lastItem() ?? 0 }}</strong> dari <strong style="color: var(--c-text-heading);">{{ $users->total() }}</strong> akun pengguna
+        </span>
         <div>
-            {{ $users->links() }}
+            {{ $users->links('components.pagination') }}
         </div>
     </div>
 </div>
@@ -148,7 +149,6 @@
                     <select name="role" id="tambahRole" onchange="toggleSpesialisasiTambah(this.value)" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
                         <option value="siswa">Siswa</option>
                         <option value="psikolog">Psikolog</option>
-                        <option value="admin">Admin</option>
                     </select>
                 </div>
                 <div>
@@ -210,7 +210,6 @@
                     <select name="role" id="editRole" onchange="toggleSpesialisasiEdit(this.value)" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
                         <option value="siswa">Siswa</option>
                         <option value="psikolog">Psikolog</option>
-                        <option value="admin">Admin</option>
                     </select>
                 </div>
                 <div>

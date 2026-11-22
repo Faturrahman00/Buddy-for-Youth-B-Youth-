@@ -62,7 +62,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 10l5-5-5-5v3H9a6 6 0 0 0-6 6v3h3v-3a3 3 0 0 1 3-3h6v3z"/>
           </svg>
-          <span>Status: <strong>{{ ucfirst($upcomingKonsultasi->status_booking) }}</strong> {{ $upcomingKonsultasi->catatan ? '• ' . Str::limit($upcomingKonsultasi->catatan, 45) : '' }}</span>
+          <span>Status: <strong>{{ ucfirst($upcomingKonsultasi->status_booking) }}</strong> {{ ($upcomingKonsultasi->topik_pembahasan ?? $upcomingKonsultasi->catatan) ? '• ' . Str::limit($upcomingKonsultasi->topik_pembahasan ?? $upcomingKonsultasi->catatan, 45) : '' }}</span>
         </div>
       </div>
 

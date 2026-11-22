@@ -4,6 +4,15 @@
 @php
     $pageTitle = 'Profil';
     $active = 'profil';
+    $admin = $admin ?? Auth::guard('admin')->user() ?? Auth::user();
+
+    // Inisial avatar admin
+    $nameParts = explode(' ', trim($admin->nama ?? 'Admin'));
+    if (count($nameParts) >= 2) {
+        $initials = strtoupper(substr($nameParts[0], 0, 1) . substr($nameParts[count($nameParts) - 1], 0, 1));
+    } else {
+        $initials = strtoupper(substr($admin->nama ?? 'AD', 0, 2));
+    }
 @endphp
 
 @push('styles')
@@ -27,18 +36,17 @@
 <div class="profil-header-card">
   <div class="profil-header-left">
     <div class="profil-avatar-wrap">
-      <div class="profil-avatar">AD</div>
+      <div class="profil-avatar" id="headerAvatarDisplay">{{ $initials }}</div>
       <span class="profil-avatar-status" title="Akun Aktif"></span>
     </div>
     <div class="profil-header-info">
-      <h3 class="profil-header-name">Super Admin B-Youth</h3>
-      <p class="profil-header-email">admin@byouth.id</p>
+      <h3 class="profil-header-name" id="headerNamaDisplay">{{ $admin->nama ?? 'Super Admin B-Youth' }}</h3>
+      <p class="profil-header-email" id="headerEmailDisplay">{{ $admin->email ?? 'admin@byouth.id' }}</p>
       <span class="profil-header-badge" style="background: var(--c-amber-light); color: #7a5400;">Admin (Akses Penuh)</span>
     </div>
   </div>
   <div class="profil-header-actions">
-    <button type="button" class="btn-profil-edit" id="btnEditProfil"
-      onclick="document.querySelector('.profil-info-card form').querySelector('input:not([readonly])').focus()">
+    <button type="button" class="btn-profil-edit" id="btnEditProfil">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -59,21 +67,26 @@
     <span>Informasi Pengguna</span>
   </div>
 
-  <form onsubmit="event.preventDefault(); showProfilSaved();">
+  <form id="formProfilAdmin" action="{{ route('admin.profil.update') }}" method="POST" data-no-loader class="no-loader">
+    @csrf
+    @method('PUT')
     <div class="profil-info-grid">
 
+      <!-- Nama Lengkap -->
       <div class="profil-field-group">
         <label class="profil-field-label">Nama Lengkap</label>
-        <div class="profil-field-value" id="displayNama">Super Admin B-Youth</div>
-        <input type="text" class="profil-field-input" id="inputNama" value="Super Admin B-Youth" style="display:none;">
+        <div class="profil-field-value" id="displayNama">{{ $admin->nama ?? '-' }}</div>
+        <input type="text" name="nama" class="profil-field-input" id="inputNama" value="{{ $admin->nama ?? '' }}" required style="display:none;">
       </div>
 
+      <!-- Email -->
       <div class="profil-field-group">
         <label class="profil-field-label">Email</label>
-        <div class="profil-field-value" id="displayEmail">admin@byouth.id</div>
-        <input type="email" class="profil-field-input" id="inputEmail" value="admin@byouth.id" style="display:none;">
+        <div class="profil-field-value" id="displayEmail">{{ $admin->email ?? '-' }}</div>
+        <input type="email" name="email" class="profil-field-input" id="inputEmail" value="{{ $admin->email ?? '' }}" required style="display:none;">
       </div>
 
+      <!-- Role -->
       <div class="profil-field-group">
         <label class="profil-field-label">Role</label>
         <div class="profil-field-value">
@@ -81,15 +94,33 @@
         </div>
       </div>
 
+      <!-- Jenis Kelamin -->
       <div class="profil-field-group">
         <label class="profil-field-label">Jenis Kelamin</label>
-        <div class="profil-field-value">-</div>
+        <div class="profil-field-value" id="displayJK">{{ $admin->jenis_kelamin ?? 'Belum diatur' }}</div>
+        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" style="display:none;">
+          <option value="" {{ empty($admin->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
+          <option value="Laki-laki" {{ (($admin->jenis_kelamin ?? '') === 'Laki-laki') ? 'selected' : '' }}>Laki-laki</option>
+          <option value="Perempuan" {{ (($admin->jenis_kelamin ?? '') === 'Perempuan') ? 'selected' : '' }}>Perempuan</option>
+        </select>
       </div>
 
+      <!-- Bergabung Sejak -->
       <div class="profil-field-group">
         <label class="profil-field-label">Bergabung Sejak</label>
         <div class="profil-field-value">
-          <span style="font-weight: 700; color: var(--c-text-heading);">01 Januari 2026</span>
+          <span style="font-weight: 700; color: var(--c-text-heading);">{{ $admin->created_at ? $admin->created_at->translatedFormat('d F Y') : '01 Januari 2026' }}</span>
+        </div>
+      </div>
+
+      <!-- Status Akun -->
+      <div class="profil-field-group">
+        <label class="profil-field-label">Status Akun</label>
+        <div class="profil-field-value">
+          <span class="profil-status-active">
+            <span class="profil-status-dot"></span>
+            {{ $admin->status ?? 'Aktif' }}
+          </span>
         </div>
       </div>
 

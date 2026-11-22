@@ -55,18 +55,34 @@ class JadwalController extends Controller
     {
         $psikolog = $this->currentPsikolog();
         $psikologId = $psikolog->id_psikolog ?? $psikolog->id;
+        $today = now()->format('Y-m-d');
 
         $validated = $request->validate([
-            'tanggal_konsultasi' => 'required|date|after_or_equal:today',
-            'waktu_mulai' => 'required',
-            'waktu_selesai' => 'required',
-            'link_zoom' => 'nullable|url',
+            'tanggal_konsultasi' => ['required', 'date', 'after_or_equal:' . $today],
+            'waktu_mulai' => ['required'],
+            'waktu_selesai' => ['required', 'after:waktu_mulai'],
+            'link_zoom' => ['nullable', 'url'],
         ], [
             'tanggal_konsultasi.required' => 'Tanggal konsultasi wajib diisi.',
+            'tanggal_konsultasi.after_or_equal' => 'Tidak dapat menambahkan jadwal pada hari yang sudah lewat.',
             'waktu_mulai.required' => 'Waktu mulai wajib diisi.',
             'waktu_selesai.required' => 'Waktu selesai wajib diisi.',
+            'waktu_selesai.after' => 'Waktu selesai harus lebih akhir dari waktu mulai.',
             'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid.',
         ]);
+
+        // Cek jika tanggal konsultasi adalah hari ini, jam mulai tidak boleh sudah lewat
+        if ($validated['tanggal_konsultasi'] === $today && $validated['waktu_mulai'] < now()->format('H:i')) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Waktu mulai tidak boleh menggunakan jam yang sudah terlewat hari ini.',
+                ], 422);
+            }
+            return back()->withInput()->withErrors([
+                'waktu_mulai' => 'Waktu mulai tidak boleh menggunakan jam yang sudah terlewat hari ini.',
+            ]);
+        }
 
         $konsultasi = Konsultasi::create([
             'id_psikolog' => $psikologId,
@@ -75,7 +91,7 @@ class JadwalController extends Controller
             'waktu_mulai' => $validated['waktu_mulai'],
             'waktu_selesai' => $validated['waktu_selesai'],
             'status_booking' => 'tersedia',
-            'link_zoom' => $validated['link_zoom'] ?? 'https://zoom.us/j/' . rand(10000000000, 99999999999),
+            'link_zoom' => !empty($validated['link_zoom']) ? trim($validated['link_zoom']) : null,
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -88,6 +104,75 @@ class JadwalController extends Controller
 
         return redirect()->route('psikolog.jadwal')->with('success', 'Slot konsultasi baru berhasil ditambahkan.');
     }
+
+    # Fungsi untuk memperbarui jadwal konsultasi dan/atau tautan Zoom
+    public function update(Request $request, $id)
+    {
+        $psikolog = $this->currentPsikolog();
+        $psikologId = $psikolog->id_psikolog ?? $psikolog->id;
+        $today = now()->format('Y-m-d');
+
+        $konsultasi = Konsultasi::where('id_konsultasi', $id)
+            ->where('id_psikolog', $psikologId)
+            ->firstOrFail();
+
+        $rules = [
+            'link_zoom' => 'nullable|url',
+        ];
+
+        // Jika slot masih berstatus tersedia (belum dibooking), tanggal dan waktu bisa disunting
+        if ($konsultasi->status_booking === 'tersedia') {
+            $rules['tanggal_konsultasi'] = ['required', 'date', 'after_or_equal:' . $today];
+            $rules['waktu_mulai'] = ['required'];
+            $rules['waktu_selesai'] = ['required', 'after:waktu_mulai'];
+        }
+
+        $validated = $request->validate($rules, [
+            'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid (contoh: https://zoom.us/j/...).',
+            'tanggal_konsultasi.required' => 'Tanggal konsultasi wajib diisi.',
+            'tanggal_konsultasi.after_or_equal' => 'Tanggal konsultasi tidak boleh di hari yang sudah lewat.',
+            'waktu_mulai.required' => 'Waktu mulai wajib diisi.',
+            'waktu_selesai.required' => 'Waktu selesai wajib diisi.',
+            'waktu_selesai.after' => 'Waktu selesai harus lebih akhir dari waktu mulai.',
+        ]);
+
+        if ($konsultasi->status_booking === 'tersedia') {
+            if ($validated['tanggal_konsultasi'] === $today && $validated['waktu_mulai'] < now()->format('H:i')) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Waktu mulai tidak boleh menggunakan jam yang sudah terlewat hari ini.',
+                    ], 422);
+                }
+                return back()->withInput()->withErrors([
+                    'waktu_mulai' => 'Waktu mulai tidak boleh menggunakan jam yang sudah terlewat hari ini.',
+                ]);
+            }
+        }
+
+        $updateData = [
+            'link_zoom' => !empty($validated['link_zoom']) ? trim($validated['link_zoom']) : null,
+        ];
+
+        if ($konsultasi->status_booking === 'tersedia') {
+            $updateData['tanggal_konsultasi'] = $validated['tanggal_konsultasi'];
+            $updateData['waktu_mulai'] = $validated['waktu_mulai'];
+            $updateData['waktu_selesai'] = $validated['waktu_selesai'];
+        }
+
+        $konsultasi->update($updateData);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Jadwal konsultasi berhasil diperbarui.',
+                'data' => $konsultasi
+            ]);
+        }
+
+        return redirect()->route('psikolog.jadwal')->with('success', 'Jadwal konsultasi berhasil diperbarui.');
+    }
+
     # Fungsi untuk menyetujui pengajuan booking siswa
     public function setujui(Request $request, $id)
     {
@@ -98,7 +183,27 @@ class JadwalController extends Controller
             ->where('id_psikolog', $psikologId)
             ->firstOrFail();
 
-        $linkZoom = $request->input('link_zoom') ?: ($konsultasi->link_zoom ?: 'https://zoom.us/j/' . rand(10000000000, 99999999999));
+        // Cek apakah slot sudah memiliki link zoom sebelumnya
+        $hasExistingZoom = !empty(trim($konsultasi->link_zoom ?? ''));
+
+        // Jika belum ada tautan Zoom sama sekali, psikolog WAJIB memasukkan link Zoom dlu sebelum verifikasi
+        $rules = [
+            'link_zoom' => $hasExistingZoom ? 'nullable|url' : 'required|url',
+        ];
+
+        $messages = [
+            'link_zoom.required' => 'Tautan Zoom wajib dicantumkan sebelum menyetujui booking karena jadwal belum memiliki tautan Zoom.',
+            'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid (contoh: https://zoom.us/j/...).',
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        // Ambil link zoom dari input, jika kosong fallback ke yang sudah ada (jika ada)
+        $linkZoom = !empty($validated['link_zoom']) ? trim($validated['link_zoom']) : $konsultasi->link_zoom;
+
+        if (empty($linkZoom)) {
+            return back()->withErrors(['link_zoom' => 'Tautan Zoom wajib dicantumkan sebelum menyetujui jadwal booking.']);
+        }
 
         $konsultasi->update([
             'status_booking' => 'disetujui',
@@ -106,10 +211,14 @@ class JadwalController extends Controller
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Booking siswa berhasil disetujui.']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Booking siswa berhasil disetujui.',
+                'link_zoom' => $linkZoom,
+            ]);
         }
 
-        return redirect()->route('psikolog.jadwal')->with('success', 'Booking siswa telah disetujui.');
+        return redirect()->route('psikolog.jadwal')->with('success', 'Booking siswa telah disetujui dan tautan Zoom berhasil disimpan.');
     }
     # Fungsi untuk menolak pengajuan booking siswa
     public function tolak(Request $request, $id)
@@ -144,16 +253,44 @@ class JadwalController extends Controller
             ->where('id_psikolog', $psikologId)
             ->firstOrFail();
 
+        // Validasi: Konsultasi tidak bisa diselesaikan sebelum jadwal konsultasi dimulai
+        $tglStr = $konsultasi->tanggal_konsultasi instanceof \Carbon\Carbon
+            ? $konsultasi->tanggal_konsultasi->format('Y-m-d')
+            : substr($konsultasi->tanggal_konsultasi, 0, 10);
+        $waktuMulaiStr = substr($konsultasi->waktu_mulai, 0, 8);
+        $jadwalMulai = \Carbon\Carbon::parse("{$tglStr} {$waktuMulaiStr}");
+
+        if (now()->lt($jadwalMulai)) {
+            $formatJadwal = $jadwalMulai->locale('id')->translatedFormat('l, d F Y') . ' pukul ' . $jadwalMulai->format('H:i') . ' WIB';
+            $pesanError = 'Sesi konsultasi belum dapat diselesaikan karena waktu jadwal bimbingan belum dimulai (' . $formatJadwal . ').';
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $pesanError,
+                ], 422);
+            }
+
+            return back()->with('error', $pesanError);
+        }
+
+        $validated = $request->validate([
+            'catatan_evaluasi' => 'nullable|string',
+            'catatan' => 'nullable|string',
+        ]);
+
+        $evaluasi = $validated['catatan_evaluasi'] ?? $validated['catatan'] ?? $konsultasi->catatan_evaluasi;
+
         $konsultasi->update([
             'status_booking' => 'selesai',
-            'catatan' => $request->input('catatan', $konsultasi->catatan),
+            'catatan_evaluasi' => $evaluasi,
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Sesi konsultasi ditandai selesai.']);
+            return response()->json(['success' => true, 'message' => 'Sesi konsultasi ditandai selesai dan catatan evaluasi tersimpan.']);
         }
 
-        return redirect()->route('psikolog.jadwal')->with('success', 'Sesi konsultasi telah diselesaikan.');
+        return redirect()->route('psikolog.jadwal')->with('success', 'Sesi konsultasi telah diselesaikan dan catatan evaluasi berhasil disimpan.');
     }
 
     public function destroy($id)

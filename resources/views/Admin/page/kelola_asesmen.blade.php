@@ -188,8 +188,13 @@
             </table>
         </div>
 
-        <div style="margin-top: 20px;">
-            {{ $riwayatAsesmen->links() }}
+        <div class="table-pagination-footer" style="margin-top: 20px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #FAFCFE;">
+            <span class="pagination-info" style="font-size: 13px; color: var(--c-text-muted);">
+                Menampilkan <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->firstItem() ?? 0 }}</strong> - <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->lastItem() ?? 0 }}</strong> dari <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->total() }}</strong> riwayat asesmen
+            </span>
+            <div>
+                {{ $riwayatAsesmen->links('components.pagination') }}
+            </div>
         </div>
     </div>
 </div>

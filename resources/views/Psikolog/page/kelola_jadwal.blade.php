@@ -202,7 +202,7 @@
             <div>
               <label class="form-label" style="font-weight:700; font-size:12.5px; display:block; margin-bottom:5px;">Tautan Zoom Sesi (Opsional)</label>
               <input type="url" name="link_zoom" class="form-input" placeholder="https://zoom.us/j/..." style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
-              <div style="font-size:11px; color:var(--c-text-muted); margin-top:3px;">Jika dikosongkan, tautan Zoom akan di-generate otomatis.</div>
+              <div style="font-size:11px; color:var(--c-text-muted); margin-top:3px;">Opsional. Dapat diisi sekarang, nanti melalui edit jadwal, atau saat memverifikasi pengajuan siswa.</div>
             </div>
 
             <button type="submit" class="btn-primary-action" style="width:100%; justify-content:center; padding:11px; font-weight:700; margin-top:6px;">
@@ -266,6 +266,10 @@
           <button type="button" class="btn-primary-action" id="btnQuickAddSlot" style="padding:8px 16px; font-size:12.5px; margin:0 auto;">
             + Buka Slot pada Tanggal Ini
           </button>
+          <div id="emptyDatePastNotice" style="display:none; font-size:13px; color:#DC2626; font-weight:600; padding:10px 14px; background:#FEF2F2; border:1px solid #FEE2E2; border-radius:8px; max-width:420px; margin:0 auto;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block; vertical-align:text-bottom; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            Tanggal ini sudah lewat. Slot jadwal hanya dapat dibuat untuk hari ini atau hari mendatang.
+          </div>
         </div>
 
         <!-- Empty state when search or status filter has no match -->
@@ -302,17 +306,25 @@
                     @endif
                   </div>
                   @if($slot->siswa)
-                    <div class="slot-student-info">
+                    <div class="slot-student-info" style="margin-bottom: 3px;">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                       <span><strong>{{ $slot->siswa->nama }}</strong> ({{ $slot->siswa->sekolah ?? 'Sekolah' }})</span>
                     </div>
+                    @if($slot->link_zoom)
+                      <div class="slot-zoom-info">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        <span class="zoom-link-text">{{ $slot->link_zoom }}</span>
+                      </div>
+                    @else
+                      <div class="slot-empty-info" style="color:#D97706; font-size:12px;">⚠️ Link Zoom belum dicantumkan</div>
+                    @endif
                   @elseif($slot->link_zoom)
                     <div class="slot-zoom-info">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
                       <span class="zoom-link-text">{{ $slot->link_zoom }}</span>
                     </div>
                   @else
-                    <div class="slot-empty-info">Slot terbuka untuk bimbingan siswa</div>
+                    <div class="slot-empty-info">Slot terbuka untuk bimbingan siswa &bull; <span style="color:var(--c-text-muted); font-size:11.5px;">(Belum ada link Zoom)</span></div>
                   @endif
                 </div>
               </div>
@@ -331,7 +343,8 @@
                         'siswa_telepon' => $slot->siswa->no_telepon ?? 'Belum ada kontak WA',
                         'status' => $status,
                         'link_zoom' => $slot->link_zoom ?? '',
-                        'catatan' => $slot->catatan ?? '',
+                        'topik_pembahasan' => $slot->topik_pembahasan ?? $slot->catatan ?? '',
+                        'catatan_evaluasi' => $slot->catatan_evaluasi ?? '',
                         'alasan_tolak' => $slot->alasan_tolak ?? '',
                     ];
                   @endphp
@@ -350,15 +363,48 @@
                   </button>
                 @endif
 
-                @if($status === 'disetujui')
-                  <button type="button" class="btn-slot-action success btn-trigger-selesai"
+                @if($status !== 'selesai')
+                  <button type="button" class="btn-slot-action outline btn-trigger-edit-jadwal"
                     data-id="{{ $slot->id_konsultasi }}"
-                    data-siswa="{{ $slot->siswa->nama ?? 'Siswa' }}"
-                    data-meta="{{ $tgl->translatedFormat('l, d F Y') }} • {{ substr($slot->waktu_mulai, 0, 5) }} - {{ substr($slot->waktu_selesai, 0, 5) }} WIB"
-                    data-catatan="{{ $slot->catatan ?? '' }}">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span>Tandai Selesai</span>
+                    data-tanggal="{{ $tgl->format('Y-m-d') }}"
+                    data-waktu-mulai="{{ substr($slot->waktu_mulai, 0, 5) }}"
+                    data-waktu-selesai="{{ substr($slot->waktu_selesai, 0, 5) }}"
+                    data-link-zoom="{{ $slot->link_zoom ?? '' }}"
+                    data-status="{{ $status }}"
+                    data-siswa="{{ $slot->siswa->nama ?? '' }}"
+                    title="Edit Jadwal & Link Zoom">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    <span>Edit</span>
                   </button>
+                @endif
+
+                @if($status === 'disetujui')
+                  @php
+                    $tglStr = $tgl->format('Y-m-d');
+                    $mulaiStr = substr($slot->waktu_mulai, 0, 8);
+                    $jadwalMulaiCarbon = \Carbon\Carbon::parse("{$tglStr} {$mulaiStr}");
+                    $sudahMulai = now()->gte($jadwalMulaiCarbon);
+                  @endphp
+
+                  @if($sudahMulai)
+                    <button type="button" class="btn-slot-action success btn-trigger-selesai"
+                      data-id="{{ $slot->id_konsultasi }}"
+                      data-siswa="{{ $slot->siswa->nama ?? 'Siswa' }}"
+                      data-meta="{{ $tgl->translatedFormat('l, d F Y') }} • {{ substr($slot->waktu_mulai, 0, 5) }} - {{ substr($slot->waktu_selesai, 0, 5) }} WIB"
+                      data-topik="{{ $slot->topik_pembahasan ?? $slot->catatan ?? '' }}"
+                      data-evaluasi="{{ $slot->catatan_evaluasi ?? '' }}">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span>Tandai Selesai</span>
+                    </button>
+                  @else
+                    <button type="button" class="btn-slot-action outline btn-jadwal-belum-mulai"
+                      style="color:#64748B; border-color:#CBD5E1; background:#F8FAFC; cursor:not-allowed;"
+                      data-jadwal="{{ $jadwalMulaiCarbon->locale('id')->translatedFormat('l, d F Y') }} pukul {{ substr($slot->waktu_mulai, 0, 5) }} WIB"
+                      title="Sesi bimbingan belum dapat diselesaikan sebelum jadwal dimulai">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      <span>Belum Mulai</span>
+                    </button>
+                  @endif
                 @endif
 
                 @if($status === 'tersedia')
@@ -431,10 +477,29 @@
             </div>
           </div>
 
-          <div style="background:#fff; border:1px solid #E2E8F0; border-radius:8px; padding:12px 14px; margin:14px 0;">
-            <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--c-text-muted); margin-bottom:3px;">Catatan Pertanyaan / Topik Siswa:</div>
-            <div style="font-size:13px; color:var(--c-text-body); line-height:1.4;">{{ $pengajuan->catatan ?? 'Siswa ingin berkonsultasi mengenai pertimbangan pemilihan program studi.' }}</div>
+          <div style="background:#fff; border:1px solid #E2E8F0; border-radius:8px; padding:12px 14px; margin:14px 0 10px;">
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--c-text-muted); margin-bottom:3px;">Topik Pembahasan Siswa:</div>
+            <div style="font-size:13px; color:var(--c-text-body); line-height:1.4;">{{ $pengajuan->topik_pembahasan ?? $pengajuan->catatan ?? 'Siswa ingin berkonsultasi mengenai pertimbangan pemilihan program studi.' }}</div>
           </div>
+
+          <!-- Indikator Ketersediaan Link Zoom pada Pengajuan -->
+          @if(!empty($pengajuan->link_zoom))
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; background:#EFF8FF; border:1px solid #B2DDFF; border-radius:8px; padding:9px 12px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#175CD3;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                <span><strong>Tautan Zoom:</strong> <a href="{{ $pengajuan->link_zoom }}" target="_blank" style="color:#175CD3; text-decoration:underline;">{{ $pengajuan->link_zoom }}</a></span>
+              </div>
+              <span style="font-size:11.5px; color:#175CD3; font-weight:700; background:#D1E9FF; padding:2px 8px; border-radius:4px;">Tautan Siap</span>
+            </div>
+          @else
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; background:#FFF9E6; border:1px solid #FCE49E; border-radius:8px; padding:9px 12px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#7A5400;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B48200" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span><strong>Tautan Zoom Belum Dicantumkan:</strong> Anda wajib memasukkan tautan Zoom saat verifikasi booking ini.</span>
+              </div>
+              <span style="font-size:11.5px; color:#7A5400; font-weight:700; background:#FEF08A; padding:2px 8px; border-radius:4px;">Wajib Input Zoom</span>
+            </div>
+          @endif
 
           <div style="display:flex; justify-content:flex-end; gap:10px;">
             <!-- Form Tolak -->
@@ -447,15 +512,20 @@
               </button>
             </form>
 
-            <!-- Form Setujui -->
-            <form action="{{ route('psikolog.jadwal.setujui', $pengajuan->id_konsultasi) }}" method="POST">
-              @csrf
-              @method('PUT')
-              <button type="submit" class="btn-primary-action" style="padding:8px 18px; font-weight:700;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Setujui Jadwal &amp; Siapkan Zoom
-              </button>
-            </form>
+            <!-- Button Verifikasi & Setujui -->
+            <button type="button" class="btn-primary-action btn-trigger-setujui-booking"
+              data-id="{{ $pengajuan->id_konsultasi }}"
+              data-siswa="{{ $siswaNama }}"
+              data-sekolah="{{ $pengajuan->siswa->sekolah ?? 'Sekolah Siswa' }} • {{ $pengajuan->siswa->kelas ?? 'Kelas' }}"
+              data-telepon="{{ $pengajuan->siswa->no_telepon ?? '-' }}"
+              data-tanggal="{{ \Carbon\Carbon::parse($pengajuan->tanggal_konsultasi)->translatedFormat('l, d F Y') }}"
+              data-waktu="{{ substr($pengajuan->waktu_mulai, 0, 5) }} - {{ substr($pengajuan->waktu_selesai, 0, 5) }} WIB"
+              data-catatan="{{ $pengajuan->topik_pembahasan ?? $pengajuan->catatan ?? 'Pengajuan konsultasi minat bakat dan rekomendasi program studi.' }}"
+              data-link-zoom="{{ $pengajuan->link_zoom ?? '' }}"
+              style="padding:8px 18px; font-weight:700;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Verifikasi &amp; Setujui</span>
+            </button>
           </div>
         </div>
       @empty
@@ -591,6 +661,9 @@
     }
     if (isoStr === todayIsoStr) {
       cell.classList.add('today');
+    }
+    if (isoStr < todayIsoStr) {
+      cell.classList.add('past-date');
     }
     if (selectedDate && isoStr === selectedDate) {
       cell.classList.add('selected');
@@ -747,6 +820,16 @@
       if (dateTotalCount === 0) {
         if (noSlotsBox) noSlotsBox.style.display = 'block';
         if (noSlotsFiltered) noSlotsFiltered.style.display = 'none';
+
+        const quickAddBtn = document.getElementById('btnQuickAddSlot');
+        const emptyPastNotice = document.getElementById('emptyDatePastNotice');
+        if (selectedDate < todayIsoStr) {
+          if (quickAddBtn) quickAddBtn.style.display = 'none';
+          if (emptyPastNotice) emptyPastNotice.style.display = 'block';
+        } else {
+          if (quickAddBtn) quickAddBtn.style.display = 'inline-flex';
+          if (emptyPastNotice) emptyPastNotice.style.display = 'none';
+        }
       } else if (matchCount === 0) {
         if (noSlotsBox) noSlotsBox.style.display = 'none';
         if (noSlotsFiltered) noSlotsFiltered.style.display = 'block';
@@ -815,9 +898,14 @@
     }
   });
 
-  // Sync date input change back to calendar
+  // Sync date input change back to calendar & validate against past dates
   document.getElementById('inputTanggalKonsultasi')?.addEventListener('change', (e) => {
     const val = e.target.value;
+    if (val && val < todayIsoStr) {
+      alert('Tidak dapat memilih tanggal konsultasi di hari yang sudah lewat.');
+      e.target.value = todayIsoStr;
+      return;
+    }
     if (val) {
       const parts = val.split('-');
       viewYear = parseInt(parts[0], 10);
@@ -827,6 +915,90 @@
     }
   });
 
+  // Client-side validation on formBukaSlot submit (mencegah jadwal di hari/jam yang sudah lewat)
+  const formBukaSlot = document.getElementById('formBukaSlot');
+  if (formBukaSlot) {
+    formBukaSlot.addEventListener('submit', function(e) {
+      const inputDate = document.getElementById('inputTanggalKonsultasi');
+      const inputStart = document.getElementById('inputWaktuMulai');
+      const inputEnd = document.getElementById('inputWaktuSelesai');
+
+      if (!inputDate || !inputDate.value) return;
+
+      if (inputDate.value < todayIsoStr) {
+        e.preventDefault();
+        alert('Tidak dapat menambahkan jadwal pada hari yang sudah lewat.');
+        inputDate.value = todayIsoStr;
+        inputDate.focus();
+        return false;
+      }
+
+      if (inputDate.value === todayIsoStr && inputStart && inputStart.value) {
+        const now = new Date();
+        const currentHours = String(now.getHours()).padStart(2, '0');
+        const currentMins = String(now.getMinutes()).padStart(2, '0');
+        const currentTime = `${currentHours}:${currentMins}`;
+        if (inputStart.value < currentTime) {
+          e.preventDefault();
+          alert(`Waktu mulai (${inputStart.value}) tidak boleh menggunakan jam yang sudah lewat hari ini (jam sekarang: ${currentTime} WIB).`);
+          inputStart.focus();
+          return false;
+        }
+      }
+
+      if (inputStart && inputEnd && inputStart.value && inputEnd.value) {
+        if (inputEnd.value <= inputStart.value) {
+          e.preventDefault();
+          alert('Waktu selesai harus lebih akhir dari waktu mulai.');
+          inputEnd.focus();
+          return false;
+        }
+      }
+    });
+  }
+
+  // Client-side validation on formEditJadwal submit
+  const formEditJadwal = document.getElementById('formEditJadwal');
+  if (formEditJadwal) {
+    formEditJadwal.addEventListener('submit', function(e) {
+      const editDate = document.getElementById('modalEditTanggalKonsultasi');
+      const editStart = document.getElementById('modalEditWaktuMulai');
+      const editEnd = document.getElementById('modalEditWaktuSelesai');
+
+      if (!editDate || !editDate.value) return;
+
+      if (editDate.value < todayIsoStr) {
+        e.preventDefault();
+        alert('Tanggal konsultasi tidak boleh di hari yang sudah lewat.');
+        editDate.value = todayIsoStr;
+        editDate.focus();
+        return false;
+      }
+
+      if (editDate.value === todayIsoStr && editStart && editStart.value) {
+        const now = new Date();
+        const currentHours = String(now.getHours()).padStart(2, '0');
+        const currentMins = String(now.getMinutes()).padStart(2, '0');
+        const currentTime = `${currentHours}:${currentMins}`;
+        if (editStart.value < currentTime) {
+          e.preventDefault();
+          alert(`Waktu mulai (${editStart.value}) tidak boleh menggunakan jam yang sudah lewat hari ini (jam sekarang: ${currentTime} WIB).`);
+          editStart.focus();
+          return false;
+        }
+      }
+
+      if (editStart && editEnd && editStart.value && editEnd.value) {
+        if (editEnd.value <= editStart.value) {
+          e.preventDefault();
+          alert('Waktu selesai harus lebih akhir dari waktu mulai.');
+          editEnd.focus();
+          return false;
+        }
+      }
+    });
+  }
+
   // Initial render
   renderCalendar(viewYear, viewMonth);
 
@@ -835,6 +1007,7 @@
   const formSelesai = document.getElementById('formSelesaiKonsultasi');
   const elSelesaiNama = document.getElementById('modalSelesaiSiswaNama');
   const elSelesaiMeta = document.getElementById('modalSelesaiMeta');
+  const elSelesaiTopik = document.getElementById('modalSelesaiTopikSiswa');
   const elSelesaiCatatan = document.getElementById('modalSelesaiInputCatatan');
 
   document.querySelectorAll('.btn-trigger-selesai').forEach(btn => {
@@ -843,19 +1016,30 @@
       const id = btn.getAttribute('data-id');
       const siswa = btn.getAttribute('data-siswa') || 'Siswa';
       const meta = btn.getAttribute('data-meta') || '-';
-      const catatan = btn.getAttribute('data-catatan') || '';
+      const topik = btn.getAttribute('data-topik') || '-';
+      const evaluasi = btn.getAttribute('data-evaluasi') || '';
 
       if (formSelesai) {
         formSelesai.action = `{{ url('/psikolog/jadwal') }}/${id}/selesai`;
       }
       if (elSelesaiNama) elSelesaiNama.textContent = siswa;
       if (elSelesaiMeta) elSelesaiMeta.textContent = meta;
-      if (elSelesaiCatatan) elSelesaiCatatan.value = catatan;
+      if (elSelesaiTopik) elSelesaiTopik.textContent = topik;
+      if (elSelesaiCatatan) elSelesaiCatatan.value = evaluasi;
 
       if (modalSelesai) {
         modalSelesai.classList.add('active');
         document.body.style.overflow = 'hidden';
       }
+    });
+  });
+
+  // Handler Klik Tombol Belum Mulai (Pemberitahuan Waktu Jadwal Belum Tiba)
+  document.querySelectorAll('.btn-jadwal-belum-mulai').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const jadwal = btn.getAttribute('data-jadwal') || 'jadwal yang ditentukan';
+      alert(`Sesi konsultasi belum dapat diselesaikan karena jadwal bimbingan belum dimulai (${jadwal}). Anda baru dapat menandai selesai dan menulis catatan evaluasi setelah sesi berlangsung.`);
     });
   });
 
@@ -894,7 +1078,8 @@
       const tgl = data.tanggal || '-';
       const durasi = `${data.waktu || '-'} (${data.durasi || '60 Menit'})`;
       const status = data.status || 'selesai';
-      const catatan = data.catatan || '';
+      const topik = data.topik_pembahasan || data.catatan || '';
+      const evaluasi = data.catatan_evaluasi || '';
       const tolak = data.alasan_tolak || '';
       currentZoom = data.link_zoom || '';
 
@@ -919,12 +1104,12 @@
       }
 
       if (elTopik) {
-        elTopik.textContent = catatan ? catatan : 'Bimbingan minat bakat dan rekomendasi program studi akademik.';
+        elTopik.textContent = topik ? topik : 'Bimbingan minat bakat dan rekomendasi program studi akademik.';
       }
 
       if (elCatatan) {
-        if (status === 'selesai' && catatan) {
-          elCatatan.textContent = catatan;
+        if (status === 'selesai' && evaluasi) {
+          elCatatan.textContent = evaluasi;
           elCatatan.style.fontStyle = 'normal';
           elCatatan.style.color = '#172C40';
         } else if (status === 'selesai') {
@@ -973,6 +1158,131 @@
         alert('Tautan Zoom berhasil disalin!');
       }
     });
+  }
+
+  // =========================================================================
+  // MODAL EDIT JADWAL & TAUTAN ZOOM HANDLER
+  // =========================================================================
+  const modalEdit = document.getElementById('modalEditJadwal');
+  const formEdit = document.getElementById('formEditJadwal');
+  const elEditTgl = document.getElementById('modalEditTanggalKonsultasi');
+  const elEditStart = document.getElementById('modalEditWaktuMulai');
+  const elEditEnd = document.getElementById('modalEditWaktuSelesai');
+  const elEditZoom = document.getElementById('modalEditLinkZoom');
+  const elEditStatusBox = document.getElementById('modalEditJadwalStatusBox');
+  const elEditStatusText = document.getElementById('modalEditJadwalStatusText');
+  const elEditStatusDesc = document.getElementById('modalEditJadwalStatusDesc');
+
+  document.querySelectorAll('.btn-trigger-edit-jadwal').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = btn.getAttribute('data-id');
+      const tanggal = btn.getAttribute('data-tanggal') || '';
+      const waktuMulai = btn.getAttribute('data-waktu-mulai') || '';
+      const waktuSelesai = btn.getAttribute('data-waktu-selesai') || '';
+      const linkZoom = btn.getAttribute('data-link-zoom') || '';
+      const status = btn.getAttribute('data-status') || 'tersedia';
+      const siswa = btn.getAttribute('data-siswa') || '';
+
+      if (formEdit) {
+        formEdit.action = `{{ url('/psikolog/jadwal') }}/${id}`;
+      }
+      if (elEditTgl) elEditTgl.value = tanggal;
+      if (elEditStart) elEditStart.value = waktuMulai;
+      if (elEditEnd) elEditEnd.value = waktuSelesai;
+      if (elEditZoom) elEditZoom.value = linkZoom;
+
+      if (status !== 'tersedia') {
+        if (elEditStatusBox) elEditStatusBox.style.display = 'block';
+        if (elEditStatusText) elEditStatusText.textContent = siswa ? `Terikat dengan Siswa: ${siswa}` : `Status Sesi: ${status}`;
+        if (elEditStatusDesc) elEditStatusDesc.textContent = 'Jadwal telah diajukan atau disetujui. Tanggal dan waktu dikunci, namun Anda dapat memasukkan atau memperbarui tautan Zoom.';
+        if (elEditTgl) elEditTgl.readOnly = true;
+        if (elEditStart) elEditStart.readOnly = true;
+        if (elEditEnd) elEditEnd.readOnly = true;
+      } else {
+        if (elEditStatusBox) elEditStatusBox.style.display = 'none';
+        if (elEditTgl) elEditTgl.readOnly = false;
+        if (elEditStart) elEditStart.readOnly = false;
+        if (elEditEnd) elEditEnd.readOnly = false;
+      }
+
+      if (modalEdit) {
+        modalEdit.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    });
+  });
+
+  // =========================================================================
+  // MODAL VERIFIKASI & SETUJUI BOOKING SISWA HANDLER
+  // =========================================================================
+  const modalSetujui = document.getElementById('modalSetujuiBooking');
+  const formSetujui = document.getElementById('formSetujuiBooking');
+  const elSetujuiNama = document.getElementById('modalSetujuiSiswaNama');
+  const elSetujuiMeta = document.getElementById('modalSetujuiSiswaMeta');
+  const elSetujuiJadwal = document.getElementById('modalSetujuiJadwalMeta');
+  const elSetujuiCatatan = document.getElementById('modalSetujuiCatatanSiswa');
+  const elSetujuiAlertEmpty = document.getElementById('modalSetujuiAlertEmpty');
+  const elSetujuiAlertFilled = document.getElementById('modalSetujuiAlertFilled');
+  const elSetujuiZoom = document.getElementById('modalSetujuiInputZoom');
+  const elSetujuiZoomBadge = document.getElementById('modalSetujuiZoomBadgeWajib');
+
+  document.querySelectorAll('.btn-trigger-setujui-booking').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = btn.getAttribute('data-id');
+      const siswa = btn.getAttribute('data-siswa') || 'Siswa';
+      const sekolah = btn.getAttribute('data-sekolah') || '-';
+      const tgl = btn.getAttribute('data-tanggal') || '-';
+      const waktu = btn.getAttribute('data-waktu') || '-';
+      const catatan = btn.getAttribute('data-catatan') || 'Tidak ada catatan khusus.';
+      const linkZoom = btn.getAttribute('data-link-zoom') || '';
+
+      if (formSetujui) {
+        formSetujui.action = `{{ url('/psikolog/jadwal') }}/${id}/setujui`;
+      }
+      if (elSetujuiNama) elSetujuiNama.textContent = siswa;
+      if (elSetujuiMeta) elSetujuiMeta.textContent = sekolah;
+      if (elSetujuiJadwal) elSetujuiJadwal.textContent = `${tgl} • ${waktu}`;
+      if (elSetujuiCatatan) elSetujuiCatatan.textContent = catatan;
+
+      if (!linkZoom) {
+        // Link Zoom belum ada: WAJIB dimasukkan dlu oleh psikolog
+        if (elSetujuiAlertEmpty) elSetujuiAlertEmpty.style.display = 'block';
+        if (elSetujuiAlertFilled) elSetujuiAlertFilled.style.display = 'none';
+        if (elSetujuiZoom) {
+          elSetujuiZoom.value = '';
+          elSetujuiZoom.required = true;
+          elSetujuiZoom.placeholder = 'https://zoom.us/j/... (Wajib diisi)';
+        }
+        if (elSetujuiZoomBadge) elSetujuiZoomBadge.style.display = 'inline';
+      } else {
+        // Link Zoom sudah ada
+        if (elSetujuiAlertEmpty) elSetujuiAlertEmpty.style.display = 'none';
+        if (elSetujuiAlertFilled) elSetujuiAlertFilled.style.display = 'block';
+        if (elSetujuiZoom) {
+          elSetujuiZoom.value = linkZoom;
+          elSetujuiZoom.required = false;
+          elSetujuiZoom.placeholder = 'https://zoom.us/j/...';
+        }
+        if (elSetujuiZoomBadge) elSetujuiZoomBadge.style.display = 'none';
+      }
+
+      if (modalSetujui) {
+        modalSetujui.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        if (!linkZoom && elSetujuiZoom) {
+          setTimeout(() => elSetujuiZoom.focus(), 150);
+        }
+      }
+    });
+  });
+
+  // URL Query Param auto tab switcher (misal: ?tab=pengajuan)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('tab') === 'pengajuan') {
+    const pengajuanTabBtn = document.querySelector('[data-tab-target="tabPanelPengajuan"]');
+    if (pengajuanTabBtn) pengajuanTabBtn.click();
   }
 </script>
 @endpush

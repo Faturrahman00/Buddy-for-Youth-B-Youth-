@@ -66,11 +66,13 @@ class KonsultasiController extends Controller
                 ->where('status_booking', 'tersedia')
                 ->firstOrFail();
 
+            $topik = $request->input('topik_pembahasan') ?: $request->input('catatan', 'Pengajuan konsultasi minat bakat dan arah program studi.');
+
             $konsultasi->update([
                 'id_siswa' => $siswaId,
                 'tanggal_pengajuan' => now(),
                 'status_booking' => 'menunggu',
-                'catatan' => $request->input('catatan', 'Pengajuan konsultasi minat bakat dan arah program studi.'),
+                'topik_pembahasan' => $topik,
             ]);
         } else {
             // Siswa mengajukan jadwal kustom baru
@@ -79,6 +81,7 @@ class KonsultasiController extends Controller
                 'tanggal_konsultasi' => 'required|date|after_or_equal:today',
                 'waktu_mulai' => 'required',
                 'waktu_selesai' => 'nullable',
+                'topik_pembahasan' => 'nullable|string|max:1000',
                 'catatan' => 'nullable|string|max:1000',
             ], [
                 'id_psikolog.required' => 'Pilih psikolog terlebih dahulu.',
@@ -88,6 +91,7 @@ class KonsultasiController extends Controller
             ]);
 
             $waktuSelesai = $validated['waktu_selesai'] ?? date('H:i:s', strtotime($validated['waktu_mulai'] . ' +1 hour'));
+            $topik = $validated['topik_pembahasan'] ?? $validated['catatan'] ?? 'Pengajuan konsultasi bimbingan karier dan studi.';
 
             Konsultasi::create([
                 'id_psikolog' => $validated['id_psikolog'],
@@ -97,7 +101,7 @@ class KonsultasiController extends Controller
                 'waktu_mulai' => $validated['waktu_mulai'],
                 'waktu_selesai' => $waktuSelesai,
                 'status_booking' => 'menunggu',
-                'catatan' => $validated['catatan'] ?? 'Pengajuan konsultasi bimbingan karier dan studi.',
+                'topik_pembahasan' => $topik,
             ]);
         }
 
@@ -146,7 +150,8 @@ class KonsultasiController extends Controller
             'id_siswa' => null,
             'tanggal_pengajuan' => null,
             'status_booking' => 'tersedia',
-            'catatan' => null,
+            'topik_pembahasan' => null,
+            'catatan_evaluasi' => null,
         ]);
 
         return back()->with('success', 'Pengajuan konsultasi berhasil dibatalkan.');

@@ -149,11 +149,13 @@
                 'siswa_telepon' => $item->siswa->no_telepon ?? 'Belum ada kontak WA',
                 'status' => $status,
                 'link_zoom' => $item->link_zoom ?? '',
-                'catatan' => $item->catatan ?? '',
+                'topik_pembahasan' => $item->topik_pembahasan ?? '',
+                'catatan_evaluasi' => $item->catatan_evaluasi ?? '',
+                'catatan' => $item->catatan_evaluasi ?: ($item->topik_pembahasan ?? ''),
                 'alasan_tolak' => $item->alasan_tolak ?? '',
             ];
           @endphp
-          <tr data-searchable="{{ $tgl->format('Y-m-d') }} {{ $tgl->translatedFormat('d F Y') }} {{ $siswaNama }} {{ $item->siswa->sekolah ?? '' }} {{ $item->catatan }}" data-status="{{ $status }}">
+          <tr data-searchable="{{ $tgl->format('Y-m-d') }} {{ $tgl->translatedFormat('d F Y') }} {{ $siswaNama }} {{ $item->siswa->sekolah ?? '' }} {{ $item->topik_pembahasan }} {{ $item->catatan_evaluasi }}" data-status="{{ $status }}">
             <td style="white-space: nowrap;">
               <div style="font-weight: 700; color: var(--c-text-heading);">{{ $tgl->translatedFormat('d F Y') }}</div>
               <div style="font-size: 11.5px; color: var(--c-text-muted);">{{ $tgl->translatedFormat('l') }}</div>
@@ -183,9 +185,9 @@
             </td>
             <td>
               <div style="font-weight: 700; color: var(--c-text-heading); margin-bottom: 2px; cursor: pointer;" class="btn-open-detail-psikolog" data-detail="{{ json_encode($detailPayload) }}" title="Klik untuk membuka catatan lengkap">
-                {{ $item->catatan ? Str::limit($item->catatan, 75) : 'Sesi Konsultasi Terlaksana' }}
+                {{ $item->topik_pembahasan ? Str::limit($item->topik_pembahasan, 75) : ($item->catatan_evaluasi ? Str::limit($item->catatan_evaluasi, 75) : 'Sesi Konsultasi Terlaksana') }}
               </div>
-              @if($item->catatan && strlen($item->catatan) > 75)
+              @if(($item->topik_pembahasan && strlen($item->topik_pembahasan) > 75) || ($item->catatan_evaluasi && strlen($item->catatan_evaluasi) > 75))
                 <a href="javascript:void(0)" class="btn-open-detail-psikolog" data-detail="{{ json_encode($detailPayload) }}" style="font-size: 11.5px; font-weight: 700; color: var(--c-primary); text-decoration: none; display: inline-block; margin-top: 2px;">
                   Lihat catatan lengkap &rarr;
                 </a>
@@ -332,13 +334,16 @@
         }
       }
 
+      const topik = data.topik_pembahasan || data.catatan || '';
+      const evaluasi = data.catatan_evaluasi || '';
+
       if (elTopik) {
-        elTopik.textContent = catatan ? catatan : 'Bimbingan minat bakat dan rekomendasi program studi akademik.';
+        elTopik.textContent = topik ? topik : 'Bimbingan minat bakat dan rekomendasi program studi akademik.';
       }
 
       if (elCatatan) {
-        if (status === 'selesai' && catatan) {
-          elCatatan.textContent = catatan;
+        if (status === 'selesai' && evaluasi) {
+          elCatatan.textContent = evaluasi;
           elCatatan.style.fontStyle = 'normal';
           elCatatan.style.color = '#172C40';
         } else if (status === 'selesai') {

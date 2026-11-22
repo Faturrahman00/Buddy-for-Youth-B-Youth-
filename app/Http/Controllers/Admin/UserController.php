@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Admin;
 use App\Models\Psikolog;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
@@ -20,26 +19,7 @@ class UserController extends Controller
 
         $items = collect();
 
-        // Ambil data Admin
-        if (! $roleFilter || $roleFilter === 'admin') {
-            $q = Admin::query();
-            if ($search) {
-                $q->where(fn($sq) => $sq->where('nama', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
-            }
-            if ($statusFilter) {
-                $q->where('status', $statusFilter);
-            }
-            $admins = $q->latest()->get()->map(function ($a) {
-                $a->id = 'ADM-' . $a->id_admin;
-                $a->real_id = $a->id_admin;
-                $a->role = 'admin';
-                $a->name = $a->nama;
-                return $a;
-            });
-            $items = $items->concat($admins);
-        }
-
-        // Ambil data Psikolog
+        // Ambil data Psikolog (jika roleFilter null atau roleFilter === 'psikolog')
         if (! $roleFilter || $roleFilter === 'psikolog') {
             $q = Psikolog::query();
             if ($search) {
@@ -58,7 +38,7 @@ class UserController extends Controller
             $items = $items->concat($psikologs);
         }
 
-        // Ambil data Siswa
+        // Ambil data Siswa (jika roleFilter null atau roleFilter === 'siswa')
         if (! $roleFilter || $roleFilter === 'siswa') {
             $q = Siswa::query();
             if ($search) {
@@ -102,7 +82,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:admin,email|unique:psikolog,email|unique:siswa,email',
             'password' => 'required|string|min:6',
-            'role' => 'required|in:admin,psikolog,siswa',
+            'role' => 'required|in:psikolog,siswa',
             'status' => 'required|in:Aktif,Nonaktif',
             'no_telepon' => 'nullable|string|max:25',
             'spesialisasi' => 'nullable|string|max:255',
@@ -110,14 +90,7 @@ class UserController extends Controller
 
         $hashedPassword = Hash::make($validated['password']);
 
-        if ($validated['role'] === 'admin') {
-            Admin::create([
-                'nama' => $validated['name'],
-                'email' => $validated['email'],
-                'kata_sandi' => $hashedPassword,
-                'status' => $validated['status'],
-            ]);
-        } elseif ($validated['role'] === 'psikolog') {
+        if ($validated['role'] === 'psikolog') {
             Psikolog::create([
                 'nama' => $validated['name'],
                 'email' => $validated['email'],
@@ -147,22 +120,20 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email',
             'password' => 'nullable|string|min:6',
-            'role' => 'required|in:admin,psikolog,siswa',
+            'role' => 'required|in:psikolog,siswa',
             'status' => 'required|in:Aktif,Nonaktif',
             'no_telepon' => 'nullable|string|max:25',
             'spesialisasi' => 'nullable|string|max:255',
         ]);
 
-        // Cari user di tabel sesuai prefix atau cari di ketiga tabel
+        // Cari user di tabel sesuai prefix atau cari di kedua tabel
         $targetUser = null;
-        if (str_starts_with($id, 'ADM-')) {
-            $targetUser = Admin::find(substr($id, 4));
-        } elseif (str_starts_with($id, 'PSI-')) {
+        if (str_starts_with($id, 'PSI-')) {
             $targetUser = Psikolog::find(substr($id, 4));
         } elseif (str_starts_with($id, 'SIS-')) {
             $targetUser = Siswa::find(substr($id, 4));
         } else {
-            $targetUser = Admin::find($id) ?? Psikolog::find($id) ?? Siswa::find($id);
+            $targetUser = Psikolog::find($id) ?? Siswa::find($id);
         }
 
         if ($targetUser) {
@@ -187,13 +158,13 @@ class UserController extends Controller
     public function destroy($id)
     {
         if (str_starts_with($id, 'ADM-')) {
-            Admin::destroy(substr($id, 4));
+            return redirect()->route('admin.pengguna')->with('error', 'Akun admin tidak dapat dihapus dari halaman ini.');
         } elseif (str_starts_with($id, 'PSI-')) {
             Psikolog::destroy(substr($id, 4));
         } elseif (str_starts_with($id, 'SIS-')) {
             Siswa::destroy(substr($id, 4));
         } else {
-            Admin::destroy($id) || Psikolog::destroy($id) || Siswa::destroy($id);
+            Psikolog::destroy($id) || Siswa::destroy($id);
         }
 
         return redirect()->route('admin.pengguna')->with('success', 'Akun pengguna berhasil dihapus.');

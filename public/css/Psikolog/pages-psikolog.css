@@ -875,6 +875,17 @@
   background: #F9FBFC;
 }
 
+.cal-day-cell.past-date {
+  color: var(--c-text-muted, #94A3B8);
+  background: #F8FAFC;
+}
+
+.cal-day-cell.past-date:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #64748B;
+}
+
 .cal-day-cell.selected {
   background: var(--c-primary);
   color: var(--c-white);

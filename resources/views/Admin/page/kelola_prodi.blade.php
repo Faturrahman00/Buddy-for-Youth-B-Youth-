@@ -85,10 +85,12 @@
     </div>
 
     <!-- Pagination -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 13px; color: var(--c-text-muted); flex-wrap: wrap; gap: 12px;">
-        <span>Menampilkan {{ $prodis->firstItem() ?? 0 }} - {{ $prodis->lastItem() ?? 0 }} dari {{ $prodis->total() }} program studi</span>
+    <div class="table-pagination-footer" style="margin-top: 20px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #FAFCFE;">
+        <span class="pagination-info" style="font-size: 13px; color: var(--c-text-muted);">
+            Menampilkan <strong style="color: var(--c-text-heading);">{{ $prodis->firstItem() ?? 0 }}</strong> - <strong style="color: var(--c-text-heading);">{{ $prodis->lastItem() ?? 0 }}</strong> dari <strong style="color: var(--c-text-heading);">{{ $prodis->total() }}</strong> program studi
+        </span>
         <div>
-            {{ $prodis->links() }}
+            {{ $prodis->links('components.pagination') }}
         </div>
     </div>
 </div>

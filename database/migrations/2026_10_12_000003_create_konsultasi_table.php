@@ -21,7 +21,8 @@ return new class extends Migration
             $table->time('waktu_selesai');
             $table->string('status_booking', 50)->default('tersedia'); // tersedia, menunggu, disetujui, ditolak, selesai
             $table->string('link_zoom')->nullable();
-            $table->text('catatan')->nullable();
+            $table->text('topik_pembahasan')->nullable(); // Topik/kendala bimbingan yang diajukan oleh siswa saat booking
+            $table->text('catatan_evaluasi')->nullable(); // Catatan observasi, evaluasi klinis & rekomendasi dari psikolog
             $table->text('alasan_tolak')->nullable();
             $table->timestamps();
         });

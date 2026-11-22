@@ -27,7 +27,7 @@
           <p>
             <span><strong>Hari:</strong> {{ \Carbon\Carbon::parse($activeSession->tanggal_konsultasi)->translatedFormat('l, d F Y') }}</span>
             <span><strong>Waktu:</strong> {{ substr($activeSession->waktu_mulai, 0, 5) }} - {{ substr($activeSession->waktu_selesai, 0, 5) }} WIB</span>
-            <span><strong>Topik:</strong> {{ $activeSession->catatan ?? 'Validasi Pilihan Program Studi & Kesiapan Akademik' }}</span>
+            <span><strong>Topik:</strong> {{ $activeSession->topik_pembahasan ?? $activeSession->catatan ?? 'Validasi Pilihan Program Studi & Kesiapan Akademik' }}</span>
           </p>
         </div>
       </div>
@@ -198,7 +198,7 @@
           <label class="form-label" style="font-weight:700; font-size:13px; color:var(--c-text-heading); display:block; margin-bottom:6px;">
             Topik Bimbingan / Catatan Pertanyaan:
           </label>
-          <textarea name="catatan" rows="3" class="form-input" placeholder="Contoh: Ingin memvalidasi pilihan jurusan SNBP/SNBT berdasarkan nilai rapor semester 1-5 dan minat bakat..." style="width:100%; padding:10px 14px; border:1.5px solid var(--c-border); border-radius:10px; font-family:inherit; font-size:13px;"></textarea>
+          <textarea name="topik_pembahasan" rows="3" class="form-input" placeholder="Contoh: Ingin memvalidasi pilihan jurusan SNBP/SNBT berdasarkan nilai rapor semester 1-5 dan minat bakat..." style="width:100%; padding:10px 14px; border:1.5px solid var(--c-border); border-radius:10px; font-family:inherit; font-size:13px;"></textarea>
         </div>
 
         <!-- 4. RINGKASAN PENGAJUAN -->

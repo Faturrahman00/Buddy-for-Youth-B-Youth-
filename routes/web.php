@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ProgramStudiController as AdminProgramStudiController;
 use App\Http\Controllers\Admin\AsesmenController as AdminAsesmenController;
+use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\AkademikController as SiswaAkademikController;
 use App\Http\Controllers\Siswa\AsesmenController as SiswaAsesmenController;
@@ -147,9 +148,8 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::delete('/asesmen-siswa/{asesmen}', [AdminAsesmenController::class, 'destroyAsesmenSiswa'])->name('asesmen.destroy_siswa');
 
     // Profil Admin
-    Route::get('/profil', function () {
-        return view('Admin.page.profil');
-    })->name('profil');
+    Route::get('/profil', [AdminProfilController::class, 'index'])->name('profil');
+    Route::put('/profil', [AdminProfilController::class, 'update'])->name('profil.update');
 });
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -173,6 +173,7 @@ Route::middleware('role:psikolog')->prefix('psikolog')->name('psikolog.')->group
     // Kelola Jadwal Konsultasi
     Route::get('/jadwal',              [PsikologJadwalController::class, 'index'])->name('jadwal');
     Route::post('/jadwal',             [PsikologJadwalController::class, 'store'])->name('jadwal.store');
+    Route::put('/jadwal/{id}',         [PsikologJadwalController::class, 'update'])->name('jadwal.update');
     Route::put('/jadwal/{id}/setujui', [PsikologJadwalController::class, 'setujui'])->name('jadwal.setujui');
     Route::put('/jadwal/{id}/tolak',   [PsikologJadwalController::class, 'tolak'])->name('jadwal.tolak');
     Route::put('/jadwal/{id}/selesai', [PsikologJadwalController::class, 'selesai'])->name('jadwal.selesai');

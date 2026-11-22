@@ -8,7 +8,7 @@
   $totalSelesai = $riwayatList->where('status_booking', 'selesai')->count();
   $totalTerjadwal = $riwayatList->whereIn('status_booking', ['disetujui', 'menunggu'])->count();
   $totalPsikolog = $riwayatList->pluck('id_psikolog')->unique()->count();
-  $totalCatatan = $riwayatList->whereNotNull('catatan')->count();
+  $totalCatatan = $riwayatList->filter(fn($i) => !empty($i->catatan_evaluasi) || !empty($i->catatan))->count();
 @endphp
 
 @section('content')
@@ -131,6 +131,8 @@
               $initials = strtoupper(substr($psikologNama, 0, 2));
               $status = $item->status_booking;
 
+              $topikTampil = $item->topik_pembahasan ?? $item->catatan;
+
               $detailPayload = [
                   'id' => '#KNS-' . str_pad($item->id_konsultasi, 2, '0', STR_PAD_LEFT),
                   'tanggal' => $tgl->translatedFormat('l, d F Y'),
@@ -143,11 +145,13 @@
                   'psikolog_inisial' => $initials,
                   'status' => $status,
                   'link_zoom' => $item->link_zoom ?? '',
-                  'catatan' => $item->catatan ?? '',
+                  'topik_pembahasan' => $topikTampil ?? '',
+                  'catatan_evaluasi' => $item->catatan_evaluasi ?? '',
+                  'catatan' => $topikTampil ?? '',
                   'alasan_tolak' => $item->alasan_tolak ?? '',
               ];
             @endphp
-            <tr data-searchable="{{ $tgl->translatedFormat('d M Y') }} {{ $psikologNama }} {{ $item->catatan }} {{ $status }}" data-status="{{ $status }}">
+            <tr data-searchable="{{ $tgl->translatedFormat('d M Y') }} {{ $psikologNama }} {{ $topikTampil }} {{ $item->catatan_evaluasi }} {{ $status }}" data-status="{{ $status }}">
               <td>
                 <div style="font-weight:700; color:var(--c-text-heading);">{{ $tgl->translatedFormat('d F Y') }}</div>
                 <div style="font-size:12px; color:var(--c-text-muted);">{{ $tgl->translatedFormat('l') }}</div>
@@ -170,9 +174,9 @@
             </td>
               <td>
                 <div style="font-weight:700; color:var(--c-primary); margin-bottom:2px; cursor:pointer;" class="btn-open-detail-konsul" data-konsultasi="{{ json_encode($detailPayload) }}" title="Klik untuk melihat catatan lengkap">
-                  {{ $item->catatan ? Str::limit($item->catatan, 70) : 'Konsultasi Bimbingan Minat Bakat' }}
+                  {{ $topikTampil ? Str::limit($topikTampil, 70) : 'Konsultasi Bimbingan Minat Bakat' }}
                 </div>
-                @if($item->catatan && strlen($item->catatan) > 70)
+                @if($topikTampil && strlen($topikTampil) > 70)
                   <a href="javascript:void(0)" class="btn-open-detail-konsul" data-konsultasi="{{ json_encode($detailPayload) }}" style="font-size:11.5px; color:var(--c-primary); font-weight:700; text-decoration:none; display:inline-block; margin-top:2px;">
                     Lihat catatan lengkap &rarr;
                   </a>
@@ -286,7 +290,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const sip = data.psikolog_sip || 'SIP: Terverifikasi';
       const inisial = data.psikolog_inisial || 'PS';
       const pengajuan = data.tanggal_pengajuan || '-';
-      const catatan = data.catatan || '';
+      const topik = data.topik_pembahasan || data.catatan || '';
+      const catatanEvaluasi = data.catatan_evaluasi || '';
       const tolak = data.alasan_tolak || '';
       currentZoomLink = data.link_zoom || '';
 
@@ -317,17 +322,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Topik pengajuan
       if (elTopik) {
-        elTopik.textContent = catatan ? catatan : 'Pengajuan sesi bimbingan minat bakat dan arah program studi.';
+        elTopik.textContent = topik ? topik : 'Pengajuan sesi bimbingan minat bakat dan arah program studi.';
       }
 
       // Catatan & Rekomendasi psikolog
       if (elCatatan) {
-        if (status === 'selesai' && catatan) {
-          elCatatan.textContent = catatan;
+        if (status === 'selesai' && catatanEvaluasi) {
+          elCatatan.textContent = catatanEvaluasi;
           elCatatan.style.fontStyle = 'normal';
           elCatatan.style.color = '#1E293B';
         } else if (status === 'selesai') {
-          elCatatan.textContent = 'Sesi telah selesai dilaksanakan. Psikolog telah memvalidasi rekomendasi dan arah minat studi siswa.';
+          elCatatan.textContent = 'Sesi telah selesai dilaksanakan. Belum ada catatan evaluasi tertulis dari psikolog.';
           elCatatan.style.fontStyle = 'italic';
           elCatatan.style.color = '#475467';
         } else {

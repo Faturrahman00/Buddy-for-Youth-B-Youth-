@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ $title ?? 'Dashboard Admin — Buddy For Youth (B-Youth)' }}</title>
   <meta name="description" content="Dashboard Admin Portal B-Youth">
   <meta name="theme-color" content="#30618C">

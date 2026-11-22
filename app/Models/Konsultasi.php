@@ -22,9 +22,16 @@ class Konsultasi extends Model
         'waktu_selesai',
         'status_booking',
         'link_zoom',
-        'catatan',
+        'topik_pembahasan',
+        'catatan_evaluasi',
         'alasan_tolak',
     ];
+
+    // Fallback accessor untuk kompatibilitas jika ada komponen yang memanggil ->catatan
+    public function getCatatanAttribute(): ?string
+    {
+        return $this->catatan_evaluasi ?: $this->topik_pembahasan;
+    }
 
     protected $casts = [
         'tanggal_pengajuan' => 'datetime',
