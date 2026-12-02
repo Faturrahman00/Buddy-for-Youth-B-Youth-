@@ -73,6 +73,14 @@
         @if($step2Done)
           <span class="step-status-tag tag-success">Selesai</span>
           <a href="{{ route('siswa.riwayat_asesmen') }}" class="btn-step-action btn-outline-action">Lihat Skor</a>
+        @elseif(!empty($draftAsesmen))
+          <span class="step-status-tag tag-warning">Draft ({{ $draftAsesmen['total_terjawab'] }}/42)</span>
+          <a href="{{ route('siswa.asesmen') }}" class="btn-step-action btn-accent-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Lanjutkan Tes
+          </a>
         @else
           <span class="step-status-tag tag-warning">Belum Selesai</span>
           <a href="{{ route('siswa.asesmen') }}" class="btn-step-action btn-accent-action">

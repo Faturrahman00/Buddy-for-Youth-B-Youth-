@@ -159,6 +159,13 @@
   let currentIndex = 0;
   let answers = {};
   let autoAdvanceTimer = null;
+  let draftSaveTimer = null;
+  let isInProgress = false;
+  let hasUnsyncedChanges = false;
+  let lastSavedIso = null;
+
+  const SISWA_ID = window.BYOUTH_SISWA_ID || 'guest';
+  const DRAFT_STORAGE_KEY = `byouth_asesmen_draft_siswa_${SISWA_ID}`;
 
   // ── DOM Elements ────────────────────────────────────────────────────────
   const slideIntro = document.getElementById('slideIntro');
@@ -174,6 +181,15 @@
   const btnRetakeAsesmen = document.getElementById('btnRetakeAsesmen');
   const btnViewLatestHistory = document.getElementById('btnViewLatestHistory');
 
+  // Draft & Offline DOM Elements
+  const draftResumeBanner = document.getElementById('draftResumeBanner');
+  const draftResumeSummary = document.getElementById('draftResumeSummary');
+  const draftResumeBarFill = document.getElementById('draftResumeBarFill');
+  const btnResumeDraft = document.getElementById('btnResumeDraft');
+  const btnResumeDraftText = document.getElementById('btnResumeDraftText');
+  const btnDiscardDraft = document.getElementById('btnDiscardDraft');
+  const asesmenOfflineBanner = document.getElementById('asesmenOfflineBanner');
+
   const progressFill = document.getElementById('asesmenProgressFill');
   const progressText = document.getElementById('asesmenProgressText');
   const progressBadge = document.getElementById('asesmenProgressBadge');
@@ -185,6 +201,301 @@
   const chkUseRaport = document.getElementById('chkUseRaport');
   const raportInputsGrid = document.getElementById('raportInputsGrid');
   const raportOptionBox = document.getElementById('raportOptionBox');
+
+  // ── Draft Helpers (LocalStorage + Server Sync) ──────────────────────────
+  function getValidQuestionKeySet() {
+    return new Set(questions.map(q => String(q.nomor_urut || q.id)));
+  }
+
+  function sanitizeDraftAnswers(rawAnswers) {
+    const validKeys = getValidQuestionKeySet();
+    const cleaned = {};
+    if (!rawAnswers || typeof rawAnswers !== 'object' || Array.isArray(rawAnswers)) {
+      return cleaned;
+    }
+    Object.keys(rawAnswers).forEach(key => {
+      const strKey = String(key);
+      const val = parseInt(rawAnswers[key], 10);
+      if (validKeys.has(strKey) && val >= 1 && val <= 5) {
+        cleaned[strKey] = val;
+      }
+    });
+    return cleaned;
+  }
+
+  function readLocalDraft() {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return {
+        answers: sanitizeDraftAnswers(parsed.answers),
+        currentIndex: Math.min(Math.max(0, parseInt(parsed.currentIndex, 10) || 0), Math.max(0, questions.length - 1)),
+        useRaport: Boolean(parsed.useRaport),
+        inProgress: Boolean(parsed.inProgress),
+        updatedAt: parsed.updatedAt || null,
+        syncedToServer: Boolean(parsed.syncedToServer),
+      };
+    } catch (err) {
+      console.warn('Gagal membaca draft lokal:', err);
+      return null;
+    }
+  }
+
+  function writeLocalDraft(synced = false) {
+    const nowIso = new Date().toISOString();
+    lastSavedIso = nowIso;
+    hasUnsyncedChanges = !synced;
+    const payload = {
+      answers: { ...answers },
+      currentIndex: currentIndex,
+      useRaport: Boolean(chkUseRaport && chkUseRaport.checked),
+      inProgress: isInProgress,
+      updatedAt: nowIso,
+      syncedToServer: synced,
+    };
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      console.warn('Gagal menyimpan draft ke localStorage:', err);
+    }
+    return payload;
+  }
+
+  function clearLocalDraft() {
+    hasUnsyncedChanges = false;
+    lastSavedIso = null;
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch (err) {
+      console.warn('Gagal menghapus draft lokal:', err);
+    }
+  }
+
+  function formatDraftTime(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    const dateStr = d.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    const timeStr = d.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return `${dateStr}, pukul ${timeStr} WIB`;
+  }
+
+  function setOfflineBannerVisible(visible) {
+    if (!asesmenOfflineBanner) return;
+    asesmenOfflineBanner.style.display = visible ? 'flex' : 'none';
+  }
+
+  function applyRaportToggleUI(useRaport) {
+    if (!chkUseRaport) return;
+    chkUseRaport.checked = Boolean(useRaport);
+    if (raportInputsGrid && raportOptionBox) {
+      if (chkUseRaport.checked) {
+        raportInputsGrid.style.display = 'grid';
+        raportOptionBox.classList.add('active');
+      } else {
+        raportInputsGrid.style.display = 'none';
+        raportOptionBox.classList.remove('active');
+      }
+    }
+  }
+
+  function refreshDraftResumeBanner() {
+    const answeredCount = Object.keys(answers).length;
+    const total = questions.length || 42;
+    const hasDraft = answeredCount > 0 || isInProgress;
+
+    if (btnStartAsesmen) {
+      const span = btnStartAsesmen.querySelector('span');
+      if (span) {
+        span.textContent = hasDraft
+          ? `Lanjutkan Pengerjaan Asesmen (${answeredCount}/${total})`
+          : 'Mulai Pengerjaan Asesmen';
+      }
+    }
+
+    if (!draftResumeBanner) return;
+    if (!hasDraft) {
+      draftResumeBanner.style.display = 'none';
+      return;
+    }
+
+    const pct = Math.round((answeredCount / total) * 100);
+    const savedAtText = formatDraftTime(lastSavedIso);
+    if (draftResumeSummary) {
+      draftResumeSummary.textContent = `Anda telah menjawab ${answeredCount} dari ${total} soal (${pct}%).${savedAtText ? ' Terakhir disimpan ' + savedAtText + '.' : ''}`;
+    }
+    if (draftResumeBarFill) {
+      draftResumeBarFill.style.width = `${pct}%`;
+    }
+    if (btnResumeDraftText) {
+      btnResumeDraftText.textContent = answeredCount > 0
+        ? `Lanjutkan Pengisian Soal (${answeredCount}/${total})`
+        : 'Lanjutkan Pengisian Soal';
+    }
+    draftResumeBanner.style.display = 'block';
+  }
+
+  async function syncDraftToServer({ keepalive = false } = {}) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const saveUrl = window.BYOUTH_DRAFT_SAVE_URL || '/siswa/asesmen/draft';
+    const useRaport = chkUseRaport ? Boolean(chkUseRaport.checked) : false;
+
+    if (!navigator.onLine) {
+      writeLocalDraft(false);
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
+      return { ok: false, offline: true };
+    }
+
+    try {
+      const response = await fetch(saveUrl, {
+        method: 'POST',
+        keepalive: Boolean(keepalive),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': token,
+        },
+        body: JSON.stringify({
+          jawaban: answers,
+          current_index: currentIndex,
+          use_raport: useRaport,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data && data.success) {
+        writeLocalDraft(true);
+        setOfflineBannerVisible(false);
+        refreshDraftResumeBanner();
+        return { ok: true, data };
+      }
+
+      throw new Error((data && data.message) || 'Gagal menyimpan draft');
+    } catch (err) {
+      console.warn('Sinkronisasi draft ke server gagal, tersimpan di perangkat:', err);
+      writeLocalDraft(false);
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
+      return { ok: false, error: err };
+    }
+  }
+
+  async function deleteServerDraft() {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const deleteUrl = window.BYOUTH_DRAFT_DELETE_URL || '/siswa/asesmen/draft';
+    if (!navigator.onLine) return;
+    try {
+      await fetch(deleteUrl, {
+        method: 'DELETE',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': token,
+        },
+      });
+    } catch (err) {
+      console.warn('Gagal menghapus draft di server:', err);
+    }
+  }
+
+  function scheduleDraftSave(immediate = false) {
+    writeLocalDraft(false);
+    if (draftSaveTimer) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = null;
+    }
+
+    if (!navigator.onLine) {
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
+      return;
+    }
+
+    if (immediate) {
+      syncDraftToServer();
+      return;
+    }
+
+    draftSaveTimer = setTimeout(() => {
+      syncDraftToServer();
+    }, 650);
+  }
+
+  function hydrateInitialDraft() {
+    const localDraft = readLocalDraft();
+    const rawServer = window.BYOUTH_DRAFT_ASESMEN;
+    const serverDraft = rawServer && typeof rawServer === 'object' ? {
+      answers: sanitizeDraftAnswers(rawServer.jawaban),
+      currentIndex: Math.min(Math.max(0, parseInt(rawServer.current_index, 10) || 0), Math.max(0, questions.length - 1)),
+      useRaport: Boolean(rawServer.use_raport),
+      inProgress: true,
+      updatedAt: rawServer.last_saved_at || null,
+      syncedToServer: true,
+    } : null;
+
+    const localCount = localDraft ? Object.keys(localDraft.answers).length : 0;
+    const serverCount = serverDraft ? Object.keys(serverDraft.answers).length : 0;
+    const localHasData = Boolean(localDraft && (localCount > 0 || localDraft.inProgress));
+    const serverHasData = Boolean(serverDraft && serverCount > 0);
+
+    let chosen = null;
+    let needsServerSync = false;
+
+    if (localHasData && serverHasData) {
+      const localTime = localDraft.updatedAt ? new Date(localDraft.updatedAt).getTime() : 0;
+      const serverTime = serverDraft.updatedAt ? new Date(serverDraft.updatedAt).getTime() : 0;
+      if (!localDraft.syncedToServer && (localTime >= serverTime || localCount >= serverCount)) {
+        chosen = localDraft;
+        needsServerSync = true;
+      } else {
+        chosen = serverDraft;
+      }
+    } else if (localHasData) {
+      chosen = localDraft;
+      needsServerSync = !localDraft.syncedToServer && localCount > 0;
+    } else if (serverHasData) {
+      chosen = serverDraft;
+    }
+
+    if (chosen) {
+      answers = chosen.answers || {};
+      currentIndex = chosen.currentIndex || 0;
+      isInProgress = Boolean(chosen.inProgress || Object.keys(answers).length > 0);
+      lastSavedIso = chosen.updatedAt || null;
+      hasUnsyncedChanges = needsServerSync;
+      applyRaportToggleUI(chosen.useRaport);
+
+      if (!needsServerSync && serverHasData) {
+        writeLocalDraft(true);
+        lastSavedIso = chosen.updatedAt || lastSavedIso;
+        hasUnsyncedChanges = false;
+      }
+
+      if (needsServerSync && navigator.onLine) {
+        syncDraftToServer();
+      }
+    }
+
+    if (!navigator.onLine) {
+      setOfflineBannerVisible(true);
+    }
+
+    refreshDraftResumeBanner();
+  }
 
   // ── Build 42 Step Dots ──────────────────────────────────────────────────
   function buildStepDots() {
@@ -242,8 +553,9 @@
 
   // ── Select Answer ───────────────────────────────────────────────────────
   function selectAnswer(q, val) {
-    const qKey = q.nomor_urut || q.id;
+    const qKey = String(q.nomor_urut || q.id);
     answers[qKey] = val;
+    isInProgress = true;
 
     // Update styling opsi terpilih
     const row = document.getElementById(`likertRow-${q.id}`);
@@ -261,6 +573,7 @@
     updateStepDots();
     updateProgress();
     updateNavButtons();
+    scheduleDraftSave(false);
 
     // Auto-advance ke nomor berikutnya dengan delay mulus jika bukan nomor terakhir
     if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
@@ -285,6 +598,10 @@
     updateStepDots();
     updateProgress();
     updateNavButtons();
+
+    if (isInProgress && Object.keys(answers).length > 0) {
+      scheduleDraftSave(false);
+    }
   }
 
   // ── Update step dots ────────────────────────────────────────────────────
@@ -588,6 +905,20 @@
     const { useRaport, grades } = getRaportPayload();
     const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
+    // Simpan draft terlebih dahulu sebelum mengirim agar jawaban selalu aman jika koneksi terputus
+    writeLocalDraft(false);
+
+    if (!navigator.onLine) {
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
+      window.byouthAlert({
+        title: 'Koneksi Internet Terputus',
+        text: 'Seluruh jawaban Anda tetap tersimpan aman sebagai draft di perangkat ini. Silakan klik kembali tombol kirim setelah koneksi internet terhubung.',
+        icon: 'warning'
+      });
+      return;
+    }
+
     const showSpinner = (msg) => {
       if (window.showGlassLoading) {
         window.showGlassLoading(msg, 0);
@@ -621,6 +952,15 @@
       hideSpinner();
 
       if (data.success) {
+        // Bersihkan draft setelah asesmen berhasil dikirim & disimpan
+        if (draftSaveTimer) {
+          clearTimeout(draftSaveTimer);
+          draftSaveTimer = null;
+        }
+        clearLocalDraft();
+        isInProgress = false;
+        refreshDraftResumeBanner();
+
         // Pindah ke slide hasil
         if (slideDisclaimer) slideDisclaimer.style.display = 'none';
         if (slideQuestions) slideQuestions.style.display = 'none';
@@ -633,17 +973,20 @@
       } else {
         window.byouthAlert({
           title: 'Gagal Memproses Asesmen',
-          text: data.message || 'Gagal memproses asesmen. Silakan coba kembali.',
+          text: data.message || 'Gagal memproses asesmen. Jawaban Anda tetap tersimpan aman sebagai draft.',
           icon: 'error'
         });
       }
     } catch (err) {
       hideSpinner();
       console.error(err);
+      writeLocalDraft(false);
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
       window.byouthAlert({
         title: 'Kendala Koneksi',
-        text: 'Terjadi kendala koneksi saat mengirim jawaban asesmen. Pastikan jaringan internet stabil.',
-        icon: 'error'
+        text: 'Koneksi terputus saat mengirim jawaban asesmen. Jangan khawatir, seluruh jawaban Anda tetap tersimpan aman sebagai draft dan dapat dikirim ulang setelah koneksi stabil.',
+        icon: 'warning'
       });
     }
   }
@@ -651,28 +994,73 @@
   // ── Init Event Listeners ────────────────────────────────────────────────
   function init() {
     buildStepDots();
+    hydrateInitialDraft();
+
+    function openQuestionSlideAt(indexToOpen) {
+      isInProgress = true;
+      if (slideIntro) slideIntro.style.display = 'none';
+      if (slideQuestions) {
+        slideQuestions.style.display = 'block';
+        const safeIdx = Math.min(Math.max(0, indexToOpen || 0), Math.max(0, questions.length - 1));
+        goToQuestion(safeIdx);
+        slideQuestions.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
 
     // Toggle Rapor Box
     if (chkUseRaport && raportInputsGrid && raportOptionBox) {
       chkUseRaport.addEventListener('change', () => {
-        if (chkUseRaport.checked) {
-          raportInputsGrid.style.display = 'grid';
-          raportOptionBox.classList.add('active');
-        } else {
-          raportInputsGrid.style.display = 'none';
-          raportOptionBox.classList.remove('active');
+        applyRaportToggleUI(chkUseRaport.checked);
+        if (isInProgress || Object.keys(answers).length > 0) {
+          scheduleDraftSave(false);
         }
       });
     }
 
-    // Mulai Asesmen dari Slide 0
+    // Mulai / Lanjutkan Asesmen dari Slide 0
     if (btnStartAsesmen) {
       btnStartAsesmen.addEventListener('click', () => {
-        if (slideIntro) slideIntro.style.display = 'none';
-        if (slideQuestions) {
-          slideQuestions.style.display = 'block';
-          goToQuestion(0);
-          slideQuestions.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const resumeIdx = Object.keys(answers).length > 0 ? currentIndex : 0;
+        openQuestionSlideAt(resumeIdx);
+        if (Object.keys(answers).length > 0) {
+          scheduleDraftSave(false);
+        }
+      });
+    }
+
+    // Tombol Lanjutkan Pengisian Soal pada Banner Draft
+    if (btnResumeDraft) {
+      btnResumeDraft.addEventListener('click', () => {
+        openQuestionSlideAt(currentIndex);
+      });
+    }
+
+    // Tombol Hapus Draft & Mulai Baru
+    if (btnDiscardDraft) {
+      btnDiscardDraft.addEventListener('click', async () => {
+        const confirmed = await window.byouthConfirm({
+          title: 'Hapus Draft Asesmen?',
+          text: 'Seluruh jawaban yang tersimpan di draft akan dihapus dan pengisian soal dimulai dari awal.',
+          confirmText: 'Ya, Hapus Draft',
+          cancelText: 'Batal',
+          isDanger: true
+        });
+        if (!confirmed) return;
+
+        if (draftSaveTimer) {
+          clearTimeout(draftSaveTimer);
+          draftSaveTimer = null;
+        }
+        answers = {};
+        currentIndex = 0;
+        isInProgress = false;
+        clearLocalDraft();
+        await deleteServerDraft();
+        updateStepDots();
+        updateProgress();
+        refreshDraftResumeBanner();
+        if (window.byouthToast) {
+          window.byouthToast({ type: 'info', message: 'Draft berhasil dihapus. Anda dapat memulai asesmen baru.' });
         }
       });
     }
@@ -703,6 +1091,7 @@
           return;
         }
 
+        scheduleDraftSave(true);
         if (slideQuestions) slideQuestions.style.display = 'none';
         if (slideDisclaimer) {
           slideDisclaimer.style.display = 'block';
@@ -733,6 +1122,12 @@
         }
         answers = {};
         currentIndex = 0;
+        isInProgress = false;
+        clearLocalDraft();
+        await deleteServerDraft();
+        updateStepDots();
+        updateProgress();
+        refreshDraftResumeBanner();
         if (slideResults) slideResults.style.display = 'none';
         if (slideDisclaimer) slideDisclaimer.style.display = 'none';
         if (slideIntro) {
@@ -741,6 +1136,45 @@
         }
       });
     }
+
+    // Deteksi Koneksi Terputus / Kembali Terhubung
+    window.addEventListener('offline', () => {
+      if (isInProgress || Object.keys(answers).length > 0) {
+        writeLocalDraft(false);
+      }
+      setOfflineBannerVisible(true);
+      refreshDraftResumeBanner();
+    });
+
+    window.addEventListener('online', async () => {
+      setOfflineBannerVisible(false);
+      if (hasUnsyncedChanges && (isInProgress || Object.keys(answers).length > 0)) {
+        const res = await syncDraftToServer();
+        if (res && res.ok && window.byouthToast) {
+          window.byouthToast({
+            type: 'success',
+            message: 'Koneksi kembali terhubung. Draft soal berhasil disinkronkan.'
+          });
+        }
+      }
+    });
+
+    // Simpan otomatis saat tab ditutup atau berpindah halaman
+    function handlePageLeaveSave() {
+      if (isInProgress && Object.keys(answers).length > 0) {
+        writeLocalDraft(false);
+        if (hasUnsyncedChanges && navigator.onLine) {
+          syncDraftToServer({ keepalive: true });
+        }
+      }
+    }
+
+    window.addEventListener('pagehide', handlePageLeaveSave);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        handlePageLeaveSave();
+      }
+    });
 
     // ── Fungsi Buka Tampilan Hasil Asesmen Tersimpan (Riwayat Terakhir / Sesi) ──
     function showLatestResults(customAsesmen = null) {

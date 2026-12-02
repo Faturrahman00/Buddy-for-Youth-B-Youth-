@@ -127,12 +127,16 @@
           @if(isset($riwayats) && $riwayats->isNotEmpty())
             @foreach($riwayats as $idx => $item)
               @php
+                $isDraft = ($item->status ?? '') === 'draft';
+                $draftPayload = $isDraft ? \App\Models\SoalAsesmen::parseDraftPayload($item) : null;
+                $draftCount = $draftPayload['total_terjawab'] ?? 0;
+
                 $hasil = $item->hasilAsesmen;
                 $rekomendasis = $item->rekomendasi ?? collect();
                 $topRec = $rekomendasis->first();
                 $altRecs = $rekomendasis->skip(1)->take(2);
-                $holland = $item->tipe_riasec ?? ($hasil->holland_code ?? 'I–S–R');
-                $prodiName = $topRec && $topRec->programStudi ? $topRec->programStudi->nama_prodi : 'Teknik Informatika';
+                $holland = $isDraft ? ('Draft (' . $draftCount . '/42)') : ($item->tipe_riasec ?? ($hasil->holland_code ?? 'I–S–R'));
+                $prodiName = $isDraft ? 'Belum Selesai (Draft Tersimpan)' : ($topRec && $topRec->programStudi ? $topRec->programStudi->nama_prodi : 'Teknik Informatika');
                 $prodiSkor = $topRec ? $topRec->skor : 95;
 
                 // Siapkan data rekomendasi lengkap untuk Card Detail Modal
@@ -146,7 +150,7 @@
                     ];
                 })->values()->toArray();
 
-                if (empty($recList)) {
+                if (empty($recList) && !$isDraft) {
                     $recList = [
                         [
                             'ranking' => 1,
@@ -163,11 +167,11 @@
                     'tanggal' => $item->tanggal ? ($item->tanggal->format('d F Y') . ' • Pukul ' . $item->tanggal->format('H:i') . ' WIB') : '15 Oktober 2026',
                     'status' => ucfirst($item->status ?? 'Selesai'),
                     'holland' => $holland,
-                    'ringkasan' => !empty($item->pertanyaan) ? $item->pertanyaan : ('Profil hasil asesmen Holland RIASEC menunjukkan minat dominan pada tipe ' . $holland . ' dengan orientasi tinggi pada eksplorasi analitis dan pengembangan bakat terapan.'),
+                    'ringkasan' => !empty($item->pertanyaan) && !$isDraft ? $item->pertanyaan : ('Profil hasil asesmen Holland RIASEC menunjukkan minat dominan pada tipe ' . $holland . ' dengan orientasi tinggi pada eksplorasi analitis dan pengembangan bakat terapan.'),
                     'rekomendasi' => $recList,
                 ];
               @endphp
-              <tr data-searchable="{{ $item->tanggal->format('d M Y') }} {{ $holland }} {{ $prodiName }} {{ $item->status }}" data-status="{{ ucfirst($item->status) }}" data-periode="{{ $item->tanggal->format('Y') }}">
+              <tr data-searchable="{{ $item->tanggal->format('d M Y') }} {{ $holland }} {{ $prodiName }} {{ $item->status }}" data-status="{{ $isDraft ? 'Draft' : ucfirst($item->status) }}" data-periode="{{ $item->tanggal->format('Y') }}">
                 <td>
                   <div style="font-weight:700; color:var(--c-text-heading);">{{ $item->tanggal->format('d F Y') }}</div>
                   <div style="font-size:12px; color:var(--c-text-muted);">Pukul {{ $item->tanggal->format('H:i') }} WIB • Sesi #ASY-{{ str_pad($item->id, 2, '0', STR_PAD_LEFT) }}</div>
@@ -175,36 +179,56 @@
                 <td>
                   <span style="font-weight:600; display:inline-flex; align-items:center; gap:5px;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    42 Soal
+                    {{ $isDraft ? ($draftCount . ' / 42 Soal') : '42 Soal' }}
                   </span>
                 </td>
                 <td>
-                  <span class="status-pill {{ $item->status === 'selesai' ? 'success' : 'pending' }}">
-                    {{ $item->status === 'selesai' ? 'Selesai' : 'Diproses' }}
-                  </span>
-                  @if($hasil && $hasil->nilai_raport_digunakan)
-                    <div style="font-size:11px; font-weight:700; color:#059669; margin-top:3px;">+ Nilai Rapor</div>
+                  @if($isDraft)
+                    <span class="status-pill pending">Draft</span>
+                  @else
+                    <span class="status-pill {{ $item->status === 'selesai' ? 'success' : 'pending' }}">
+                      {{ $item->status === 'selesai' ? 'Selesai' : 'Diproses' }}
+                    </span>
+                    @if($hasil && $hasil->nilai_raport_digunakan)
+                      <div style="font-size:11px; font-weight:700; color:#059669; margin-top:3px;">+ Nilai Rapor</div>
+                    @endif
                   @endif
                 </td>
                 <td>
-                  <div style="font-weight:700; color:var(--c-primary); font-size:14px;">
-                    {{ $prodiName }} ({{ round($prodiSkor) }}%)
-                  </div>
-                  <div style="font-size:12px; color:var(--c-text-muted);">
-                    Profil: <strong>{{ $holland }}</strong>
-                    @if($altRecs->isNotEmpty())
-                      • Alternatif: {{ $altRecs->map(fn($r) => $r->programStudi->nama_prodi ?? '')->join(', ') }}
-                    @endif
-                  </div>
+                  @if($isDraft)
+                    <div style="font-weight:700; color:#B45309; font-size:14px;">
+                      Draft Tersimpan ({{ $draftCount }}/42 Soal)
+                    </div>
+                    <div style="font-size:12px; color:var(--c-text-muted);">
+                      Pengisian soal belum selesai &bull; Klik Lanjutkan untuk meneruskan asesmen
+                    </div>
+                  @else
+                    <div style="font-weight:700; color:var(--c-primary); font-size:14px;">
+                      {{ $prodiName }} ({{ round($prodiSkor) }}%)
+                    </div>
+                    <div style="font-size:12px; color:var(--c-text-muted);">
+                      Profil: <strong>{{ $holland }}</strong>
+                      @if($altRecs->isNotEmpty())
+                        • Alternatif: {{ $altRecs->map(fn($r) => $r->programStudi->nama_prodi ?? '')->join(', ') }}
+                      @endif
+                    </div>
+                  @endif
                 </td>
                 <td style="text-align: right;">
-                  <button type="button" class="btn-table-action primary btn-open-detail-modal"
-                    data-asesmen="{{ json_encode($cardDetailPayload) }}"
-                    style="font-weight:700; display:inline-flex; align-items:center; gap:6px;"
-                    title="Lihat Card Detail Hasil Asesmen">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    Lihat Detail
-                  </button>
+                  @if($isDraft)
+                    <a href="{{ route('siswa.asesmen') }}" class="btn-table-action primary" style="font-weight:700; display:inline-flex; align-items:center; gap:6px; text-decoration:none;" title="Lanjutkan Pengisian Draft Soal">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      Lanjutkan
+                    </a>
+                  @else
+                    <button type="button" class="btn-table-action primary btn-open-detail-modal"
+                      data-asesmen="{{ json_encode($cardDetailPayload) }}"
+                      style="font-weight:700; display:inline-flex; align-items:center; gap:6px;"
+                      title="Lihat Card Detail Hasil Asesmen">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Lihat Detail
+                    </button>
+                  @endif
                 </td>
               </tr>
             @endforeach

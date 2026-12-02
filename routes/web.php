@@ -102,6 +102,8 @@ Route::middleware('role:siswa')->group(function () {
         // Asesmen Minat Bakat RIASEC & Rekomendasi
         Route::get('/asesmen',          [SiswaAsesmenController::class, 'index'])->name('asesmen');
         Route::post('/asesmen',         [SiswaAsesmenController::class, 'submit'])->name('asesmen.submit');
+        Route::post('/asesmen/draft',   [SiswaAsesmenController::class, 'saveDraft'])->name('asesmen.draft.save');
+        Route::delete('/asesmen/draft', [SiswaAsesmenController::class, 'deleteDraft'])->name('asesmen.draft.delete');
         Route::get('/riwayat-asesmen',  [SiswaAsesmenController::class, 'riwayat'])->name('riwayat_asesmen');
 
         // Konsultasi Psikolog & Riwayat

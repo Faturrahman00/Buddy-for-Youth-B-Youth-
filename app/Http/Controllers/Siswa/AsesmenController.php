@@ -66,6 +66,7 @@ class AsesmenController extends Controller
         $targetAsesmen = null;
         if ($request->filled('id')) {
             $targetAsesmen = SoalAsesmen::where('id_siswa', $siswaId)
+                ->where('status', 'selesai')
                 ->where('id_asesmen', $request->query('id'))
                 ->with(['rekomendasi.programStudi'])
                 ->first();
@@ -77,15 +78,95 @@ class AsesmenController extends Controller
             ->latest('tanggal')
             ->first();
 
+        $draftRecord = SoalAsesmen::where('id_siswa', $siswaId)
+            ->where('status', 'draft')
+            ->latest('updated_at')
+            ->first();
+        $draftAsesmen = SoalAsesmen::parseDraftPayload($draftRecord);
+
         return view('Siswa.page.asesmen_rekomendasi', [
             'soals' => $soals,
+            'siswaId' => $siswaId,
             'dataAkademik' => $dataAkademikList->first(),
             'raportGrades' => $raportGrades,
             'latestAsesmen' => $latestAsesmen,
+            'draftAsesmen' => $draftAsesmen,
             'riasecInfo' => AsesmenAIService::RIASEC_INFO,
             'title' => 'Asesmen & Rekomendasi Program Studi — Buddy For Youth (B-Youth)',
             'pageTitle' => 'Asesmen Minat & Rekomendasi Prodi',
             'active' => 'asesmen',
+        ]);
+    }
+
+    /**
+     * Simpan atau perbarui draft jawaban asesmen siswa (tanpa perlu seluruh soal selesai).
+     */
+    public function saveDraft(Request $request)
+    {
+        $validated = $request->validate([
+            'jawaban' => 'nullable|array',
+            'jawaban.*' => 'integer|min:1|max:5',
+            'current_index' => 'nullable|integer|min:0',
+            'use_raport' => 'nullable',
+        ]);
+
+        $user = $this->currentSiswa();
+        $siswaId = $user->id_siswa ?? $user->id;
+
+        $cleanAnswers = [];
+        foreach ($validated['jawaban'] ?? [] as $key => $value) {
+            $intVal = (int) $value;
+            if ($intVal >= 1 && $intVal <= 5) {
+                $cleanAnswers[(string) $key] = $intVal;
+            }
+        }
+
+        $currentIndex = max(0, (int) ($validated['current_index'] ?? 0));
+        $useRaport = filter_var($request->input('use_raport', false), FILTER_VALIDATE_BOOLEAN);
+        $totalTerjawab = count($cleanAnswers);
+
+        $payload = [
+            'jawaban' => $cleanAnswers,
+            'current_index' => $currentIndex,
+            'use_raport' => $useRaport,
+            'total_terjawab' => $totalTerjawab,
+            'last_saved_at' => now()->toIso8601String(),
+        ];
+
+        $draft = SoalAsesmen::updateOrCreate(
+            [
+                'id_siswa' => $siswaId,
+                'status' => 'draft',
+            ],
+            [
+                'tanggal' => now(),
+                'pertanyaan' => json_encode($payload, JSON_UNESCAPED_UNICODE),
+                'tipe_riasec' => 'DRAFT ('.$totalTerjawab.'/42)',
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Draft soal asesmen berhasil disimpan.',
+            'draft' => SoalAsesmen::parseDraftPayload($draft),
+        ]);
+    }
+
+    /**
+     * Hapus draft asesmen siswa (saat siswa memilih mulai ulang dari awal).
+     */
+    public function deleteDraft()
+    {
+        $user = $this->currentSiswa();
+        $siswaId = $user->id_siswa ?? $user->id;
+
+        SoalAsesmen::where('id_siswa', $siswaId)
+            ->where('status', 'draft')
+            ->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Draft asesmen berhasil dihapus.',
         ]);
     }
 
@@ -188,6 +269,11 @@ class AsesmenController extends Controller
                     'prospek_karier' => $rec['prospek_karier'] ?? null,
                 ]);
             }
+
+            // Hapus draft asesmen siswa setelah berhasil diselesaikan
+            SoalAsesmen::where('id_siswa', $siswaId)
+                ->where('status', 'draft')
+                ->delete();
 
             DB::commit();
 

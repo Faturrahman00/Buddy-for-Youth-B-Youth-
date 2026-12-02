@@ -106,7 +106,7 @@
   <div class="jadwal-two-columns">
 
     <!-- LEFT COLUMN: KALENDER INTERAKTIF & FORM BUKA SLOT -->
-    <div style="display:flex; flex-direction:column; gap:20px;">
+    <div class="jadwal-left-col">
 
       <!-- KALENDER INTERAKTIF JADWAL (UKURAN LEBIH BESAR, KONSISTEN) -->
       <div class="psikolog-card">
@@ -166,7 +166,7 @@
       </div>
 
       <!-- FORM BUAT SLOT BARU -->
-      <div class="psikolog-card">
+      <div class="psikolog-card psikolog-card-grow">
         <div class="card-header-wrap">
           <div class="card-title-group">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2">
@@ -215,7 +215,7 @@
     </div>
 
     <!-- RIGHT COLUMN: LIST SLOT AKTIF -->
-    <div class="psikolog-card">
+    <div class="psikolog-card jadwal-slots-card" id="slotListCard">
       <div class="card-header-wrap">
         <div class="card-title-group">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2">
@@ -427,6 +427,11 @@
           @endforelse
         </div>
       </div>
+
+      <div class="slot-pagination-footer" id="slotPaginationFooter" style="display:none;">
+        <div class="pagination-info" id="slotPaginationInfo"></div>
+        <div class="pagination-nav" id="slotPaginationNav"></div>
+      </div>
     </div>
 
   </div>
@@ -586,6 +591,8 @@
   let viewYear = todayYear;
   let viewMonth = todayMonth;
   let selectedDate = null; // null = show all slots
+  const SLOTS_PER_PAGE = 4;
+  let currentSlotPage = 1;
 
   function formatIsoDate(d) {
     const y = d.getFullYear();
@@ -763,10 +770,95 @@
     }
 
     // Filter slots on the right column
-    filterSlotsUnified();
+    filterSlotsUnified(true);
   }
 
-  function filterSlotsUnified() {
+  function renderSlotPagination(totalMatched, totalPages, startIdx, endIdx) {
+    const footer = document.getElementById('slotPaginationFooter');
+    const infoEl = document.getElementById('slotPaginationInfo');
+    const navEl = document.getElementById('slotPaginationNav');
+    if (!footer || !infoEl || !navEl) return;
+
+    if (totalMatched === 0) {
+      footer.style.display = 'none';
+      return;
+    }
+
+    footer.style.display = 'flex';
+    const firstItem = startIdx + 1;
+    const lastItem = Math.min(endIdx, totalMatched);
+    infoEl.innerHTML = `Menampilkan <strong>${firstItem} - ${lastItem}</strong> dari <strong>${totalMatched}</strong> slot`;
+
+    navEl.innerHTML = '';
+    if (totalPages <= 1) {
+      return;
+    }
+
+    const createBtn = (html, page, disabled = false, isActive = false, ariaLabel = '') => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pagination-btn' + (isActive ? ' active' : '');
+      btn.innerHTML = html;
+      btn.disabled = disabled;
+      if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+      if (!disabled && page !== null) {
+        btn.addEventListener('click', () => {
+          currentSlotPage = page;
+          filterSlotsUnified(false);
+        });
+      }
+      return btn;
+    };
+
+    // Prev button
+    navEl.appendChild(
+      createBtn(
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+        currentSlotPage - 1,
+        currentSlotPage === 1,
+        false,
+        'Halaman Sebelumnya'
+      )
+    );
+
+    // Page numbers with ellipsis when totalPages > 5
+    const pagesToShow = [];
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || (p >= currentSlotPage - 1 && p <= currentSlotPage + 1)) {
+        pagesToShow.push(p);
+      } else if (pagesToShow[pagesToShow.length - 1] !== '...') {
+        pagesToShow.push('...');
+      }
+    }
+
+    pagesToShow.forEach(p => {
+      if (p === '...') {
+        const dots = document.createElement('span');
+        dots.className = 'pagination-btn dots';
+        dots.textContent = '...';
+        navEl.appendChild(dots);
+      } else {
+        navEl.appendChild(createBtn(String(p), p, false, p === currentSlotPage, `Halaman ${p}`));
+      }
+    });
+
+    // Next button
+    navEl.appendChild(
+      createBtn(
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+        currentSlotPage + 1,
+        currentSlotPage === totalPages,
+        false,
+        'Halaman Selanjutnya'
+      )
+    );
+  }
+
+  function filterSlotsUnified(resetPage = true) {
+    if (resetPage) {
+      currentSlotPage = 1;
+    }
+
     const slotCards = document.querySelectorAll('.slot-card-item');
     const noSlotsBox = document.getElementById('noSlotsForDate');
     const noSlotsFiltered = document.getElementById('noSlotsFiltered');
@@ -778,7 +870,7 @@
     const searchVal = (document.getElementById('inputSearchSlot')?.value || '').toLowerCase().trim();
     const statusVal = document.getElementById('selectFilterStatusSlot')?.value || 'all';
 
-    let matchCount = 0;
+    const matchedCards = [];
     let dateTotalCount = 0;
 
     slotCards.forEach(card => {
@@ -795,19 +887,30 @@
       const matchSearch = !searchVal || cardSearchable.includes(searchVal);
 
       if (matchDate && matchStatus && matchSearch) {
-        card.classList.remove('filter-hidden');
-        card.style.removeProperty('display');
-        card.style.setProperty('display', 'flex', 'important');
-        matchCount++;
-      } else {
-        card.classList.add('filter-hidden');
-        card.style.setProperty('display', 'none', 'important');
+        matchedCards.push(card);
       }
+
+      card.classList.add('filter-hidden');
+      card.style.setProperty('display', 'none', 'important');
+    });
+
+    const matchCount = matchedCards.length;
+    const totalPages = Math.max(1, Math.ceil(matchCount / SLOTS_PER_PAGE));
+    currentSlotPage = Math.min(Math.max(1, currentSlotPage), totalPages);
+    const startIdx = (currentSlotPage - 1) * SLOTS_PER_PAGE;
+    const endIdx = startIdx + SLOTS_PER_PAGE;
+
+    matchedCards.slice(startIdx, endIdx).forEach(card => {
+      card.classList.remove('filter-hidden');
+      card.style.removeProperty('display');
+      card.style.setProperty('display', 'flex', 'important');
     });
 
     if (totalSlotCountBadge) {
       totalSlotCountBadge.textContent = `${matchCount} Slot`;
     }
+
+    renderSlotPagination(matchCount, totalPages, startIdx, endIdx);
 
     if (selectedDate) {
       const formattedDate = formatIndoDate(selectedDate);
@@ -852,12 +955,12 @@
   function resetDateFilter() {
     selectedDate = null;
     document.querySelectorAll('#calendarDaysGrid .cal-day-cell').forEach(c => c.classList.remove('selected'));
-    filterSlotsUnified();
+    filterSlotsUnified(true);
   }
 
   // Search & Status Filter Listeners (Real-time JS)
-  document.getElementById('inputSearchSlot')?.addEventListener('input', filterSlotsUnified);
-  document.getElementById('selectFilterStatusSlot')?.addEventListener('change', filterSlotsUnified);
+  document.getElementById('inputSearchSlot')?.addEventListener('input', () => filterSlotsUnified(true));
+  document.getElementById('selectFilterStatusSlot')?.addEventListener('change', () => filterSlotsUnified(true));
   document.getElementById('activeFilterBadge')?.addEventListener('click', resetDateFilter);
 
   // Calendar Navigation Listeners
@@ -1001,6 +1104,7 @@
 
   // Initial render
   renderCalendar(viewYear, viewMonth);
+  filterSlotsUnified(true);
 
   // Modal Selesai Konsultasi Trigger
   const modalSelesai = document.getElementById('modalSelesaiKonsultasi');

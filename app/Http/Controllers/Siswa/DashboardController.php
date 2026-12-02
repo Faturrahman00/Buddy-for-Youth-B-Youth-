@@ -42,6 +42,15 @@ class DashboardController extends Controller
             ->latest('tanggal')
             ->first();
 
+        $draftRecord = SoalAsesmen::where('id_siswa', $siswaId)
+            ->where('status', 'draft')
+            ->latest('updated_at')
+            ->first();
+        $draftAsesmen = SoalAsesmen::parseDraftPayload($draftRecord);
+        if ($draftAsesmen && ($draftAsesmen['total_terjawab'] ?? 0) === 0) {
+            $draftAsesmen = null;
+        }
+
         $topRekomendasi = null;
         if ($asesmen) {
             $topRekomendasi = Rekomendasi::where('id_asesmen', $asesmen->id_asesmen)
@@ -76,6 +85,7 @@ class DashboardController extends Controller
             'totalNilai',
             'rataRataAkademik',
             'asesmen',
+            'draftAsesmen',
             'topRekomendasi',
             'upcomingKonsultasi',
             'totalKonsultasiSelesai',

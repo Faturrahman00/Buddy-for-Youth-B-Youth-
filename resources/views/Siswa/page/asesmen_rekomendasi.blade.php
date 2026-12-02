@@ -41,6 +41,38 @@
       <em>Selamat mengerjakan, dan semoga sukses!</em>
     </div>
 
+    {{-- ── Banner Lanjutkan Draft (muncul otomatis jika ada draft lokal/server) ── --}}
+    <div id="draftResumeBanner" class="draft-resume-banner" style="display:none;">
+      <div class="draft-resume-top">
+        <div class="draft-resume-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </div>
+        <div class="draft-resume-info">
+          <div class="draft-resume-title-row">
+            <h4>Draft Pengisian Soal Tersimpan</h4>
+          </div>
+          <p id="draftResumeSummary">Anda memiliki jawaban asesmen yang belum selesai.</p>
+          <div class="draft-mini-track">
+            <div class="draft-mini-fill" id="draftResumeBarFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="draft-resume-actions">
+        <button type="button" class="btn-discard-draft" id="btnDiscardDraft">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          Hapus Draft &amp; Mulai Baru
+        </button>
+        <button type="button" class="btn-resume-draft" id="btnResumeDraft">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="btnResumeDraftText">Lanjutkan Pengisian Soal</span>
+        </button>
+      </div>
+    </div>
+
     {{-- ── Box Nilai Rapor (Opsional) ── --}}
     <div class="raport-optional-box {{ !empty($raportGrades) ? 'active' : '' }}" id="raportOptionBox">
       <div class="raport-header-toggle" id="raportToggleHeader">
@@ -130,6 +162,25 @@
        SLIDE 1-42: PENGERJAAN SOAL ASESMEN (1 PER TAMPILAN)
        ════════════════════════════════════════════════════════════════════════ --}}
   <div id="slideQuestionsContainer" style="display:none;">
+
+    {{-- Banner Peringatan Koneksi Terputus (muncul otomatis saat offline) --}}
+    <div id="asesmenOfflineBanner" class="asesmen-offline-banner" style="display:none;" role="status" aria-live="polite">
+      <div class="offline-banner-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div class="offline-banner-text">
+        <strong>Koneksi Internet Terputus</strong>
+        <span>Jangan khawatir, seluruh jawaban Anda tetap disimpan otomatis sebagai draft dan akan disinkronkan secara otomatis saat koneksi kembali stabil.</span>
+      </div>
+    </div>
 
     {{-- Progress Card --}}
     <div class="asesmen-progress-card">
@@ -298,12 +349,8 @@
           <a href="{{ route('siswa.riwayat_asesmen') }}" class="btn-table-action outline" style="font-weight:700;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             Buka Riwayat
-          </a>
-          <button type="button" class="btn-table-action outline" onclick="window.print()" style="font-weight:700;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Cetak Hasil
-          </button>
-        </div>
+          </div>
+        </a>
       </div>
 
       <div class="rec-cards-grid" id="recCardsGrid">
@@ -342,12 +389,16 @@
 @endsection
 
 @push('scripts')
-  {{-- Kirim data bank soal & riasec info dari server ke client JS --}}
+  {{-- Kirim data bank soal, draft & riasec info dari server ke client JS --}}
   <script>
+    window.BYOUTH_SISWA_ID = @json($siswaId ?? null);
     window.BYOUTH_SOALS = @json($soals);
     window.BYOUTH_RIASEC_INFO = @json($riasecInfo);
     window.BYOUTH_LATEST_ASESMEN = @json($latestAsesmen);
+    window.BYOUTH_DRAFT_ASESMEN = @json($draftAsesmen ?? null);
     window.BYOUTH_SUBMIT_URL = "{{ route('siswa.asesmen.submit') }}";
+    window.BYOUTH_DRAFT_SAVE_URL = "{{ route('siswa.asesmen.draft.save') }}";
+    window.BYOUTH_DRAFT_DELETE_URL = "{{ route('siswa.asesmen.draft.delete') }}";
   </script>
   <script src="{{ asset('js/Siswa/asesmen.js') }}"></script>
 @endpush

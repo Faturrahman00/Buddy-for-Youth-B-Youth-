@@ -152,4 +152,37 @@ class SoalAsesmen extends Model
     {
         return $this;
     }
+
+    /**
+     * Parse JSON draft payload stored in `pertanyaan` for a `draft` assessment session.
+     */
+    public static function parseDraftPayload(?self $draft): ?array
+    {
+        if (! $draft || $draft->status !== 'draft') {
+            return null;
+        }
+
+        $decoded = json_decode((string) $draft->pertanyaan, true);
+        if (! is_array($decoded)) {
+            $decoded = [];
+        }
+
+        $rawJawaban = is_array($decoded['jawaban'] ?? null) ? $decoded['jawaban'] : [];
+        $jawaban = [];
+        foreach ($rawJawaban as $k => $v) {
+            $val = (int) $v;
+            if ($val >= 1 && $val <= 5) {
+                $jawaban[(string) $k] = $val;
+            }
+        }
+
+        return [
+            'id_asesmen' => $draft->id_asesmen,
+            'jawaban' => $jawaban,
+            'current_index' => max(0, (int) ($decoded['current_index'] ?? 0)),
+            'use_raport' => (bool) ($decoded['use_raport'] ?? false),
+            'total_terjawab' => count($jawaban),
+            'last_saved_at' => $draft->updated_at?->toIso8601String() ?? $draft->tanggal?->toIso8601String(),
+        ];
+    }
 }

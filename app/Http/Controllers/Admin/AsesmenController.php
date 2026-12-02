@@ -23,6 +23,7 @@ class AsesmenController extends Controller
 
         // Also fetch submitted student assessments for Tab "Hasil & Riwayat Siswa"
         $riwayatAsesmen = SoalAsesmen::whereNotNull('id_siswa')
+            ->where('status', '!=', 'draft')
             ->with(['siswa', 'user', 'rekomendasi.programStudi'])
             ->latest('tanggal')
             ->paginate(10);

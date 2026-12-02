@@ -22,17 +22,32 @@
         <div class="status-pill success" style="background:#EBFDF2; color:#027A48; border:1px solid #A6F4C5;">
           Selesai (Tipe: {{ $asesmen->tipe_riasec ?? 'RIASEC' }})
         </div>
+        @if(!empty($draftAsesmen))
+          <div style="font-size:11.5px; color:#B45309; font-weight:700; margin-top:6px;">
+            Ada draft baru: {{ $draftAsesmen['total_terjawab'] }}/42 soal
+          </div>
+        @endif
+      @elseif(!empty($draftAsesmen))
+        <div class="status-pill pending" style="background:#FEF3C7; color:#92400E; border:1px solid #FDE68A;">
+          Draft ({{ $draftAsesmen['total_terjawab'] }}/42 Soal)
+        </div>
       @else
         <div class="status-pill pending">
           Belum Dikerjakan
         </div>
       @endif
     </div>
-    <a href="{{ !empty($asesmen) ? route('siswa.asesmen', ['view' => 'hasil']) : route('siswa.asesmen') }}" class="btn-card-action">
+    <a href="{{ !empty($asesmen) && empty($draftAsesmen) ? route('siswa.asesmen', ['view' => 'hasil']) : route('siswa.asesmen') }}" class="btn-card-action">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="5 3 19 12 5 21 5 3"></polygon>
       </svg>
-      {{ !empty($asesmen) ? 'Lihat Hasil Asesmen' : 'Mulai Asesmen' }}
+      @if(!empty($draftAsesmen))
+        Lanjutkan Draft Asesmen
+      @elseif(!empty($asesmen))
+        Lihat Hasil Asesmen
+      @else
+        Mulai Asesmen
+      @endif
     </a>
   </div>
 
