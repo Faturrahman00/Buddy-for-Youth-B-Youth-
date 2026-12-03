@@ -41,6 +41,16 @@
     const kelas = document.getElementById('inputKelas')?.value.trim();
     const telepon = document.getElementById('inputTelepon')?.value.trim();
 
+    if (telepon && !/^[0-9]{8,15}$/.test(telepon)) {
+      const msg = 'Nomor telepon hanya boleh berisi angka (8-15 digit, tanpa huruf atau simbol).';
+      if (window.byouthAlert) {
+        window.byouthAlert({ title: 'Nomor Telepon Tidak Valid', text: msg, icon: 'warning' });
+      } else {
+        alert(msg);
+      }
+      return;
+    }
+
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
       || document.querySelector('input[name="_token"]')?.value;
 
@@ -65,7 +75,8 @@
       .then(async response => {
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.message || 'Gagal menyimpan profil.');
+          const firstFieldErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+          throw new Error(firstFieldErr || data.message || 'Gagal menyimpan profil.');
         }
         return data;
       })
@@ -77,6 +88,7 @@
         if (document.getElementById('displaySekolah')) document.getElementById('displaySekolah').textContent = res.data.sekolah;
         if (document.getElementById('displayKelas')) document.getElementById('displayKelas').textContent = res.data.kelas;
         if (document.getElementById('displayTelepon')) document.getElementById('displayTelepon').textContent = res.data.no_telepon || 'Belum diatur';
+        if (document.getElementById('inputTelepon')) document.getElementById('inputTelepon').value = res.data.no_telepon || '';
 
         // Perbarui header card profil
         const headerName = document.querySelector('.profil-header-name');

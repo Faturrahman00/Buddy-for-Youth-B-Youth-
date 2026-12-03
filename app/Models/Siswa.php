@@ -31,6 +31,10 @@ class Siswa extends Authenticatable
         'remember_token',
     ];
 
+    protected $casts = [
+        'no_telepon' => 'integer',
+    ];
+
     public function getAuthPassword()
     {
         return $this->kata_sandi;

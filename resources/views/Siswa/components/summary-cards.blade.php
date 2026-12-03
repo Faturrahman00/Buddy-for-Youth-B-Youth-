@@ -96,10 +96,19 @@
         </div>
       </div>
       @if(!empty($upcomingKonsultasi))
-        <div class="schedule-date">{{ \Carbon\Carbon::parse($upcomingKonsultasi->tanggal_konsultasi)->translatedFormat('l, d M Y') }}</div>
+        <div class="schedule-date">{{ \Carbon\Carbon::parse($upcomingKonsultasi->tanggal_konsultasi)->locale('id')->translatedFormat('l, d M Y') }}</div>
         <div class="schedule-expert">
           {{ substr($upcomingKonsultasi->waktu_mulai, 0, 5) }} WIB &bull; {{ $upcomingKonsultasi->psikolog->nama ?? 'Psikolog B-Youth' }}
         </div>
+      @elseif(($readySlotsCount ?? 0) > 0)
+        @php $firstOpenSlot = $availableSlots->first(fn ($s) => !empty(trim((string) $s->link_zoom))); @endphp
+        <div class="schedule-date" style="color:#027A48;">{{ $readySlotsCount }} Slot Tersedia</div>
+        <div class="schedule-expert">
+          Terdekat: {{ \Carbon\Carbon::parse($firstOpenSlot->tanggal_konsultasi)->locale('id')->translatedFormat('d M Y') }} &bull; {{ substr($firstOpenSlot->waktu_mulai, 0, 5) }} WIB
+        </div>
+      @elseif(($availableSlotsCount ?? 0) > 0)
+        <div class="schedule-date" style="color:#B45309; font-size:14px;">{{ $availableSlotsCount }} Slot Menunggu Link Zoom</div>
+        <div class="schedule-expert">Belum dapat dibooking sebelum link Zoom ditambahkan</div>
       @else
         <div class="schedule-date" style="color:var(--c-text-muted); font-size:14px; font-weight:600;">Belum Ada Jadwal Aktif</div>
         <div class="schedule-expert">Konsultasi bimbingan karier 1-on-1</div>

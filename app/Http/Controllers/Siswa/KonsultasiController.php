@@ -36,9 +36,10 @@ class KonsultasiController extends Controller
         // 2. Daftar Psikolog Aktif
         $psikologs = Psikolog::where('status', 'Aktif')->get();
 
-        // 3. Slot Konsultasi Terbuka yang Disediakan Psikolog
+        // 3. Slot Konsultasi Terbuka yang Disediakan Psikolog Aktif
         $availableSlots = Konsultasi::where('status_booking', 'tersedia')
             ->where('tanggal_konsultasi', '>=', now()->toDateString())
+            ->whereHas('psikolog', fn ($q) => $q->where('status', 'Aktif'))
             ->with('psikolog')
             ->orderBy('tanggal_konsultasi')
             ->orderBy('waktu_mulai')
@@ -60,50 +61,46 @@ class KonsultasiController extends Controller
         $siswa = $this->currentSiswa();
         $siswaId = $siswa->id_siswa ?? $siswa->id;
 
-        if ($request->filled('id_konsultasi')) {
-            // Siswa memilih slot terbuka yang sudah dibuat psikolog
-            $konsultasi = Konsultasi::where('id_konsultasi', $request->input('id_konsultasi'))
-                ->where('status_booking', 'tersedia')
-                ->firstOrFail();
+        if (! $request->filled('id_konsultasi')) {
+            $msg = 'Silakan pilih slot jadwal konsultasi yang tersedia dan sudah memiliki link Zoom.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
 
-            $topik = $request->input('topik_pembahasan') ?: $request->input('catatan', 'Pengajuan konsultasi minat bakat dan arah program studi.');
-
-            $konsultasi->update([
-                'id_siswa' => $siswaId,
-                'tanggal_pengajuan' => now(),
-                'status_booking' => 'menunggu',
-                'topik_pembahasan' => $topik,
-            ]);
-        } else {
-            // Siswa mengajukan jadwal kustom baru
-            $validated = $request->validate([
-                'id_psikolog' => 'required|exists:psikolog,id_psikolog',
-                'tanggal_konsultasi' => 'required|date|after_or_equal:today',
-                'waktu_mulai' => 'required',
-                'waktu_selesai' => 'nullable',
-                'topik_pembahasan' => 'nullable|string|max:1000',
-                'catatan' => 'nullable|string|max:1000',
-            ], [
-                'id_psikolog.required' => 'Pilih psikolog terlebih dahulu.',
-                'tanggal_konsultasi.required' => 'Tanggal konsultasi wajib diisi.',
-                'tanggal_konsultasi.after_or_equal' => 'Tanggal tidak boleh di masa lalu.',
-                'waktu_mulai.required' => 'Pilih jam konsultasi.',
-            ]);
-
-            $waktuSelesai = $validated['waktu_selesai'] ?? date('H:i:s', strtotime($validated['waktu_mulai'] . ' +1 hour'));
-            $topik = $validated['topik_pembahasan'] ?? $validated['catatan'] ?? 'Pengajuan konsultasi bimbingan karier dan studi.';
-
-            Konsultasi::create([
-                'id_psikolog' => $validated['id_psikolog'],
-                'id_siswa' => $siswaId,
-                'tanggal_pengajuan' => now(),
-                'tanggal_konsultasi' => $validated['tanggal_konsultasi'],
-                'waktu_mulai' => $validated['waktu_mulai'],
-                'waktu_selesai' => $waktuSelesai,
-                'status_booking' => 'menunggu',
-                'topik_pembahasan' => $topik,
-            ]);
+            return back()->with('warning', $msg);
         }
+
+        // Siswa memilih slot terbuka yang sudah dibuat psikolog
+        $konsultasi = Konsultasi::where('id_konsultasi', $request->input('id_konsultasi'))
+            ->where('status_booking', 'tersedia')
+            ->first();
+
+        if (! $konsultasi) {
+            $msg = 'Slot konsultasi sudah tidak tersedia atau telah dipilih siswa lain.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+
+            return back()->with('error', $msg);
+        }
+
+        if (empty(trim((string) $konsultasi->link_zoom))) {
+            $msg = 'Slot ini belum dapat dibooking karena psikolog belum menambahkan link Zoom.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+
+            return back()->with('warning', $msg);
+        }
+
+        $topik = $request->input('topik_pembahasan') ?: $request->input('catatan', 'Pengajuan konsultasi minat bakat dan arah program studi.');
+
+        $konsultasi->update([
+            'id_siswa' => $siswaId,
+            'tanggal_pengajuan' => now(),
+            'status_booking' => 'menunggu',
+            'topik_pembahasan' => $topik,
+        ]);
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([

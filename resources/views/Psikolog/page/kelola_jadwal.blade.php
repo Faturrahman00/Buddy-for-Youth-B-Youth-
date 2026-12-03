@@ -324,7 +324,7 @@
                       <span class="zoom-link-text">{{ $slot->link_zoom }}</span>
                     </div>
                   @else
-                    <div class="slot-empty-info">Slot terbuka untuk bimbingan siswa &bull; <span style="color:var(--c-text-muted); font-size:11.5px;">(Belum ada link Zoom)</span></div>
+                    <div class="slot-empty-info">Slot terbuka untuk bimbingan siswa &bull; <span style="color:#D97706; font-size:11.5px; font-weight:600;">(Belum ada link Zoom — lengkapi agar siswa bisa booking)</span></div>
                   @endif
                 </div>
               </div>
@@ -581,12 +581,12 @@
     slotsMap[dateStr].push(slot);
   });
 
-  // Calendar State
-  const today = new Date();
-  const todayYear = today.getFullYear();
-  const todayMonth = today.getMonth(); // 0-indexed
-  const todayDate = today.getDate();
-  const todayIsoStr = `${todayYear}-${String(todayMonth + 1).padStart(2, '0')}-${String(todayDate).padStart(2, '0')}`;
+  // Calendar State (sinkron dengan zona waktu server)
+  const todayIsoStr = @json(now()->toDateString());
+  const todayParts = todayIsoStr.split('-').map(n => parseInt(n, 10));
+  const todayYear = todayParts[0];
+  const todayMonth = todayParts[1] - 1; // 0-indexed
+  const todayDate = todayParts[2];
 
   let viewYear = todayYear;
   let viewMonth = todayMonth;

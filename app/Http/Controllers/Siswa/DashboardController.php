@@ -68,6 +68,17 @@ class DashboardController extends Controller
             ->orderBy('waktu_mulai')
             ->first();
 
+        // 3b. Slot Konsultasi Terbuka yang Disediakan Psikolog Aktif
+        $availableSlots = Konsultasi::where('status_booking', 'tersedia')
+            ->where('tanggal_konsultasi', '>=', now()->toDateString())
+            ->whereHas('psikolog', fn ($q) => $q->where('status', 'Aktif'))
+            ->with('psikolog')
+            ->orderBy('tanggal_konsultasi')
+            ->orderBy('waktu_mulai')
+            ->get();
+        $availableSlotsCount = $availableSlots->count();
+        $readySlotsCount = $availableSlots->filter(fn ($slot) => !empty(trim((string) $slot->link_zoom)))->count();
+
         // 4. Riwayat Konsultasi (Selesai)
         $totalKonsultasiSelesai = Konsultasi::where('id_siswa', $siswaId)
             ->where('status_booking', 'selesai')
@@ -88,6 +99,9 @@ class DashboardController extends Controller
             'draftAsesmen',
             'topRekomendasi',
             'upcomingKonsultasi',
+            'availableSlots',
+            'availableSlotsCount',
+            'readySlotsCount',
             'totalKonsultasiSelesai',
             'lastKonsultasiSelesai'
         ));

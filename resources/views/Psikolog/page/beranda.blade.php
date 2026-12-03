@@ -32,13 +32,6 @@
       <span>SIP: {{ $noSip }}</span>
     </p>
   </div>
-
-  <div class="welcome-actions">
-    <a href="{{ route('psikolog.jadwal') }}" class="btn-primary-action" style="text-decoration:none; white-space:nowrap; padding:10px 20px;">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-      <span>Buka Slot Baru</span>
-    </a>
-  </div>
 </section>
 
 <!-- =========================================================================
@@ -111,9 +104,10 @@
           </a>
         @endif
       @else
-        <span>Belum ada jadwal sesi</span>
-        <a href="{{ route('psikolog.jadwal', ['tab' => 'pengajuan']) }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
-          + Buka Slot
+        <span>{{ ($slotTersediaCount ?? 0) > 0 ? $slotTersediaCount . ' slot terbuka tersedia' : 'Belum ada jadwal sesi' }}</span>
+        <a href="{{ route('psikolog.jadwal') }}" class="metric-action-link" style="white-space:nowrap; flex-shrink:0;">
+          Lihat Jadwal
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </a>
       @endif
     </div>
@@ -175,7 +169,13 @@
 
     <div class="card-body-content">
       <p style="font-size: 13px; color: var(--c-text-muted); margin-bottom: 16px;">
-        Daftar pertemuan Zoom bersama siswa yang telah disetujui.
+        @if(!empty($nextSession))
+          Daftar pertemuan Zoom bersama siswa yang telah disetujui.
+        @elseif(($slotTersediaCount ?? 0) > 0)
+          Daftar slot jadwal konsultasi terbuka yang siap dipilih oleh siswa.
+        @else
+          Daftar pertemuan Zoom bersama siswa yang telah disetujui.
+        @endif
       </p>
 
       @if(!empty($nextSession))
@@ -192,7 +192,7 @@
             </div>
             <div class="session-time-pill">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              <span>{{ \Carbon\Carbon::parse($nextSession->tanggal_konsultasi)->translatedFormat('d M Y') }} &bull; {{ substr($nextSession->waktu_mulai, 0, 5) }} - {{ substr($nextSession->waktu_selesai, 0, 5) }} WIB</span>
+              <span>{{ \Carbon\Carbon::parse($nextSession->tanggal_konsultasi)->locale('id')->translatedFormat('d M Y') }} &bull; {{ substr($nextSession->waktu_mulai, 0, 5) }} - {{ substr($nextSession->waktu_selesai, 0, 5) }} WIB</span>
             </div>
           </div>
 
@@ -232,6 +232,63 @@
             @endif
           </div>
         </div>
+      @elseif(($slotTersediaCount ?? 0) > 0)
+        <div class="featured-session-card" style="margin-bottom: 0; padding: 18px 20px;">
+          <div class="session-top-meta" style="margin-bottom: 14px;">
+            <div class="session-badge-status">
+              <span class="pulse-dot"></span>
+              <span>{{ $slotTersediaCount }} Slot Jadwal Terbuka</span>
+            </div>
+            <span style="font-size: 12px; font-weight: 600; color: var(--c-text-muted);">
+              Menunggu dipilih siswa
+            </span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            @foreach($slotTersediaList->take(3) as $slotTerbuka)
+              @php $tglSlot = \Carbon\Carbon::parse($slotTerbuka->tanggal_konsultasi)->locale('id'); @endphp
+              <div class="upcoming-item-compact" style="margin-bottom: 0; padding: 12px 14px;">
+                <div class="compact-left">
+                  <div style="min-width: 48px; padding: 6px 8px; border-radius: 10px; background: #EAF2F8; border: 1px solid #C7DDEE; text-align: center; line-height: 1.15; flex-shrink: 0;">
+                    <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--c-primary);">
+                      {{ $tglSlot->translatedFormat('D') }}
+                    </div>
+                    <div style="font-size: 13px; font-weight: 800; color: var(--c-text-heading); margin-top: 2px;">
+                      {{ $tglSlot->translatedFormat('d M') }}
+                    </div>
+                  </div>
+                  <div class="compact-details">
+                    <h5 style="margin: 0 0 3px;">{{ $tglSlot->translatedFormat('l, d F Y') }}</h5>
+                    <p style="margin: 0; {{ empty(trim((string) $slotTerbuka->link_zoom)) ? 'color: #B45309;' : '' }}">
+                      {{ substr($slotTerbuka->waktu_mulai, 0, 5) }} - {{ substr($slotTerbuka->waktu_selesai, 0, 5) }} WIB
+                      &bull;
+                      {{ !empty(trim((string) $slotTerbuka->link_zoom)) ? 'Tautan Zoom siap' : 'Belum ada link Zoom (wajib diisi agar siswa dapat booking)' }}
+                    </p>
+                  </div>
+                </div>
+
+                <span style="font-size:11.5px; font-weight:700; color:#027A48; background:#ECFDF3; border:1px solid #A6F4C5; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0;">
+                  Tersedia
+                </span>
+              </div>
+            @endforeach
+          </div>
+
+          @if($slotTersediaCount > 3)
+            <div style="margin-top: 10px; font-size: 12px; color: var(--c-text-muted); text-align: right;">
+              +{{ $slotTersediaCount - 3 }} slot lainnya di halaman Kelola Jadwal
+            </div>
+          @endif
+
+          <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--c-border-light); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 12.5px; color: var(--c-text-muted);">
+              Slot akan berpindah ke sesi terkonfirmasi setelah disetujui.
+            </span>
+            <a href="{{ route('psikolog.jadwal') }}" class="btn-primary-action" style="display: inline-flex; padding: 8px 16px; text-decoration: none;">
+              + Buka Slot Baru
+            </a>
+          </div>
+        </div>
       @else
         <div style="text-align: center; padding: 36px 16px; background: #FAFCFE; border: 1px dashed var(--c-border); border-radius: 12px;">
           <div style="width: 44px; height: 44px; background: rgba(48,97,140,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; color: var(--c-primary);">
@@ -244,17 +301,6 @@
           </a>
         </div>
       @endif
-
-      <!-- Helper Notice Bar (Clean & Non-breaking) -->
-      <div class="beranda-helper-notice">
-        <div class="helper-notice-text">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-          <span>Ingin menambah kuota slot jadwal konsultasi?</span>
-        </div>
-        <a href="{{ route('psikolog.jadwal') }}" class="helper-notice-btn">
-          + Buka Slot Baru
-        </a>
-      </div>
     </div>
   </div>
 
@@ -281,7 +327,21 @@
       </p>
 
       <div class="stat-summary-vbox">
-        <!-- 1. Permintaan Menunggu -->
+        <!-- 1. Slot Jadwal Terbuka -->
+        <div class="mini-stat-card">
+          <div class="mini-stat-label-wrap">
+            <div class="mini-stat-icon" style="background:#ECFDF3; color:#027A48;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <div class="mini-stat-text-group">
+              <div class="mini-stat-name">Slot Jadwal Terbuka</div>
+              <div class="mini-stat-sub">Siap dipilih siswa</div>
+            </div>
+          </div>
+          <div class="mini-stat-pill emerald">{{ $slotTersediaCount ?? 0 }} Slot</div>
+        </div>
+
+        <!-- 2. Permintaan Menunggu -->
         <div class="mini-stat-card">
           <div class="mini-stat-label-wrap">
             <div class="mini-stat-icon" style="background:#FFF9E6; color:#B48200;">

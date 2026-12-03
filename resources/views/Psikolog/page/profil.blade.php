@@ -111,7 +111,7 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nomor Kontak WhatsApp</label>
         <div class="profil-field-value" id="displayTelepon">{{ $psikolog->no_telepon ?? 'Belum diatur' }}</div>
-        <input type="tel" name="no_telepon" class="profil-field-input" id="inputTelepon" value="{{ $psikolog->no_telepon ?? '' }}" placeholder="Contoh: 081298765432" style="display:none;">
+        <input type="tel" name="no_telepon" class="profil-field-input" id="inputTelepon" value="{{ $psikolog->no_telepon ?? '' }}" inputmode="numeric" pattern="[0-9]*" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Contoh: 081298765432" style="display:none;">
       </div>
 
       <!-- Pendidikan Terakhir -->
@@ -209,6 +209,16 @@
       const pendidikan_terakhir = document.getElementById('inputPendidikan')?.value.trim();
       const spesialisasi = document.getElementById('inputSpesialisasi')?.value.trim();
 
+      if (no_telepon && !/^[0-9]{8,15}$/.test(no_telepon)) {
+        const msg = 'Nomor telepon hanya boleh berisi angka (8-15 digit, tanpa huruf atau simbol).';
+        if (window.byouthAlert) {
+          window.byouthAlert({ title: 'Nomor Telepon Tidak Valid', text: msg, icon: 'warning' });
+        } else {
+          alert(msg);
+        }
+        return;
+      }
+
       const csrfToken = document.querySelector('input[name="_token"]')?.value;
 
       fetch('{{ route("psikolog.profil.update") }}', {
@@ -232,7 +242,8 @@
       .then(async response => {
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.message || 'Gagal menyimpan profil.');
+          const firstFieldErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+          throw new Error(firstFieldErr || data.message || 'Gagal menyimpan profil.');
         }
         return data;
       })
@@ -243,6 +254,7 @@
         if (document.getElementById('displaySip')) document.getElementById('displaySip').textContent = res.data.no_sip || '-';
         if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || 'Belum diatur';
         if (document.getElementById('displayTelepon')) document.getElementById('displayTelepon').textContent = res.data.no_telepon || 'Belum diatur';
+        if (document.getElementById('inputTelepon')) document.getElementById('inputTelepon').value = res.data.no_telepon || '';
         if (document.getElementById('displayPendidikan')) document.getElementById('displayPendidikan').textContent = res.data.pendidikan_terakhir || '-';
         if (document.getElementById('displaySpesialisasi')) document.getElementById('displaySpesialisasi').textContent = res.data.spesialisasi || 'Asesmen Minat Bakat Remaja, Penjurusan Perguruan Tinggi SNBP/SNBT, Validasi Kesiapan Mental Akademik, dan Pemetaan Potensi Karier.';
 
@@ -263,8 +275,8 @@
         // Close edit mode
         window.cancelEditProfil();
 
-        if (window.showAppToast) {
-          window.showAppToast('Profil psikolog berhasil diperbarui!', 'success');
+        if (window.byouthToast) {
+          window.byouthToast({ type: 'success', message: 'Profil psikolog berhasil diperbarui!' });
         } else {
           alert('Profil psikolog berhasil diperbarui!');
         }

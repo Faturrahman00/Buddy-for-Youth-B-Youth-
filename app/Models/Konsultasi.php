@@ -35,7 +35,7 @@ class Konsultasi extends Model
 
     protected $casts = [
         'tanggal_pengajuan' => 'datetime',
-        'tanggal_konsultasi' => 'date',
+        'tanggal_konsultasi' => 'date:Y-m-d',
     ];
 
     public function psikolog(): BelongsTo

@@ -78,6 +78,69 @@
         @endif
       </div>
     </div>
+  @elseif(($availableSlotsCount ?? 0) > 0)
+    <div class="upcoming-card-box" style="padding: 18px 18px 16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        @if(($readySlotsCount ?? 0) > 0)
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#027A48; background:#ECFDF3; border:1px solid #A6F4C5; padding:4px 10px; border-radius:999px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:#10B981;"></span>
+            {{ $readySlotsCount }} Slot Psikolog Tersedia
+          </span>
+          <span style="font-size:11.5px; color:var(--c-text-muted); font-weight:600;">Siap Dibooking</span>
+        @else
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#B45309; background:#FEF3C7; border:1px solid #FDE68A; padding:4px 10px; border-radius:999px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:#F59E0B;"></span>
+            {{ $availableSlotsCount }} Slot Menunggu Link Zoom
+          </span>
+        @endif
+      </div>
+
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--c-text-body); line-height:1.45;">
+        @if(($readySlotsCount ?? 0) > 0)
+          Kamu belum memiliki booking aktif. Pilih salah satu slot yang dibuka psikolog:
+        @else
+          Psikolog telah membuka slot, namun link Zoom belum ditambahkan sehingga slot belum dapat dibooking.
+        @endif
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        @foreach($availableSlots->take(3) as $slot)
+          @php
+            $slotTgl = \Carbon\Carbon::parse($slot->tanggal_konsultasi)->locale('id');
+            $hasZoom = !empty(trim((string) $slot->link_zoom));
+          @endphp
+          @if($hasZoom)
+            <a href="{{ route('siswa.konsultasi') }}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:#FFFFFF; border:1px solid var(--c-border-light); border-radius:10px; text-decoration:none; transition:border-color 0.2s;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:var(--c-text-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  {{ $slot->psikolog->nama ?? 'Psikolog B-Youth' }}
+                </div>
+                <div style="font-size:12px; color:var(--c-text-muted); margin-top:2px;">
+                  {{ $slotTgl->translatedFormat('D, d M Y') }} &bull; {{ substr($slot->waktu_mulai, 0, 5) }} - {{ substr($slot->waktu_selesai, 0, 5) }} WIB
+                </div>
+              </div>
+              <span style="font-size:11px; font-weight:700; color:#027A48; background:#ECFDF3; border:1px solid #A6F4C5; padding:3px 8px; border-radius:999px; flex-shrink:0;">
+                Tersedia
+              </span>
+            </a>
+          @else
+            <button type="button" onclick="window.byouthAlert({ title: 'Slot Belum Dapat Dibooking', text: 'Psikolog belum menambahkan link Zoom untuk slot {{ $slotTgl->translatedFormat('d M Y') }} pukul {{ substr($slot->waktu_mulai, 0, 5) }} WIB. Silakan tunggu hingga link Zoom dilengkapi.', icon: 'warning', confirmText: 'Mengerti' })" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:#FFFBEB; border:1px dashed #FCD34D; border-radius:10px; cursor:pointer;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:var(--c-text-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  {{ $slot->psikolog->nama ?? 'Psikolog B-Youth' }}
+                </div>
+                <div style="font-size:12px; color:#92400E; margin-top:2px;">
+                  {{ $slotTgl->translatedFormat('D, d M Y') }} &bull; {{ substr($slot->waktu_mulai, 0, 5) }} - {{ substr($slot->waktu_selesai, 0, 5) }} WIB
+                </div>
+              </div>
+              <span style="font-size:11px; font-weight:700; color:#B45309; background:#FEF3C7; border:1px solid #FDE68A; padding:3px 8px; border-radius:999px; flex-shrink:0;">
+                Belum Ada Zoom
+              </span>
+            </button>
+          @endif
+        @endforeach
+      </div>
+    </div>
   @else
     <div class="upcoming-card-box" style="text-align: center; padding: 28px 20px;">
       <div style="width: 48px; height: 48px; background: rgba(48,97,140,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; color: var(--c-primary);">

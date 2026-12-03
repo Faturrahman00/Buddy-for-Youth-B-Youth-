@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
                 'no_sip' => '8829/PSI/2020',
                 'pendidikan_terakhir' => 'Magister Psikologi Profesi — Universitas Indonesia',
                 'status' => 'Aktif',
-                'no_telepon' => '081298765432',
+                'no_telepon' => 81298765432,
                 'spesialisasi' => 'Psikologi Pendidikan & Minat Bakat Remaja',
             ]
         );
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
                 'no_sip' => '7192/PSI/2021',
                 'pendidikan_terakhir' => 'Magister Psikologi Klinis & Pendidikan — Universitas Gadjah Mada',
                 'status' => 'Aktif',
-                'no_telepon' => '081377889900',
+                'no_telepon' => 81377889900,
                 'spesialisasi' => 'Eksplorasi Karier & Konseling Perguruan Tinggi',
             ]
         );
@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
                 'kelas' => 'XII',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
-                'no_telepon' => '085712345678',
+                'no_telepon' => 85712345678,
             ]
         );
 
@@ -84,7 +84,7 @@ class DatabaseSeeder extends Seeder
                 'kelas' => 'XII',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
-                'no_telepon' => '085812345678',
+                'no_telepon' => 85812345678,
             ]
         );
 
@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
                 'kelas' => 'XII',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
-                'no_telepon' => '085912345678',
+                'no_telepon' => 85912345678,
             ]
         );
 

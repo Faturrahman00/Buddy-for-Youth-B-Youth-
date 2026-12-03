@@ -50,6 +50,15 @@ class DashboardController extends Controller
             ->where('status_booking', 'selesai')
             ->count();
 
+        // Slot Terbuka (status_booking = 'tersedia' dan >= hari ini)
+        $slotTersediaList = Konsultasi::where('id_psikolog', $psikologId)
+            ->where('status_booking', 'tersedia')
+            ->where('tanggal_konsultasi', '>=', now()->toDateString())
+            ->orderBy('tanggal_konsultasi')
+            ->orderBy('waktu_mulai')
+            ->get();
+        $slotTersediaCount = $slotTersediaList->count();
+
         // Sesi hari ini
         $todaySessions = Konsultasi::where('id_psikolog', $psikologId)
             ->whereDate('tanggal_konsultasi', now()->toDateString())
@@ -64,6 +73,8 @@ class DashboardController extends Controller
             'sesiMendatangCount',
             'nextSession',
             'sesiSelesaiCount',
+            'slotTersediaList',
+            'slotTersediaCount',
             'todaySessions'
         ));
     }

@@ -105,7 +105,7 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nomor Telepon / WhatsApp</label>
         <div class="profil-field-value" id="displayTelepon">{{ $siswa->no_telepon ?? 'Belum diatur' }}</div>
-        <input type="tel" class="profil-field-input" id="inputTelepon" value="{{ $siswa->no_telepon ?? '' }}" placeholder="Contoh: 08123456789" style="display:none;">
+        <input type="tel" class="profil-field-input" id="inputTelepon" value="{{ $siswa->no_telepon ?? '' }}" inputmode="numeric" pattern="[0-9]*" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Contoh: 08123456789" style="display:none;">
       </div>
 
       <div class="profil-field-group">

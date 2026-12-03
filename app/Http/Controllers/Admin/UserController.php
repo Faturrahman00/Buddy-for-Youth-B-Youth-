@@ -84,11 +84,17 @@ class UserController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:psikolog,siswa',
             'status' => 'required|in:Aktif,Nonaktif',
-            'no_telepon' => 'nullable|string|max:25',
+            'no_telepon' => ['nullable', 'regex:/^[0-9]+$/', 'digits_between:8,15'],
             'spesialisasi' => 'nullable|string|max:255',
+        ], [
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka (tanpa huruf atau simbol).',
+            'no_telepon.digits_between' => 'Nomor telepon harus terdiri dari 8 hingga 15 digit angka.',
         ]);
 
         $hashedPassword = Hash::make($validated['password']);
+        $noTelepon = isset($validated['no_telepon']) && $validated['no_telepon'] !== ''
+            ? (int) $validated['no_telepon']
+            : null;
 
         if ($validated['role'] === 'psikolog') {
             Psikolog::create([
@@ -96,7 +102,7 @@ class UserController extends Controller
                 'email' => $validated['email'],
                 'kata_sandi' => $hashedPassword,
                 'status' => $validated['status'],
-                'no_telepon' => $validated['no_telepon'] ?? null,
+                'no_telepon' => $noTelepon,
                 'spesialisasi' => $validated['spesialisasi'] ?? null,
             ]);
         } else {
@@ -107,7 +113,7 @@ class UserController extends Controller
                 'sekolah' => 'Umum',
                 'kelas' => 'Kelas XII',
                 'status' => $validated['status'],
-                'no_telepon' => $validated['no_telepon'] ?? null,
+                'no_telepon' => $noTelepon,
             ]);
         }
 
@@ -122,8 +128,11 @@ class UserController extends Controller
             'password' => 'nullable|string|min:6',
             'role' => 'required|in:psikolog,siswa',
             'status' => 'required|in:Aktif,Nonaktif',
-            'no_telepon' => 'nullable|string|max:25',
+            'no_telepon' => ['nullable', 'regex:/^[0-9]+$/', 'digits_between:8,15'],
             'spesialisasi' => 'nullable|string|max:255',
+        ], [
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka (tanpa huruf atau simbol).',
+            'no_telepon.digits_between' => 'Nomor telepon harus terdiri dari 8 hingga 15 digit angka.',
         ]);
 
         // Cari user di tabel sesuai prefix atau cari di kedua tabel
@@ -143,10 +152,12 @@ class UserController extends Controller
             if (!empty($validated['password'])) {
                 $targetUser->kata_sandi = Hash::make($validated['password']);
             }
-            if (isset($targetUser->no_telepon)) {
-                $targetUser->no_telepon = $validated['no_telepon'] ?? null;
+            if ($targetUser instanceof Psikolog || $targetUser instanceof Siswa) {
+                $targetUser->no_telepon = isset($validated['no_telepon']) && $validated['no_telepon'] !== ''
+                    ? (int) $validated['no_telepon']
+                    : null;
             }
-            if (isset($targetUser->spesialisasi)) {
+            if ($targetUser instanceof Psikolog) {
                 $targetUser->spesialisasi = $validated['spesialisasi'] ?? null;
             }
             $targetUser->save();

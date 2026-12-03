@@ -6,6 +6,43 @@
     'active' => 'konsultasi'
 ])
 
+@push('styles')
+<style>
+  .cal-day-cell.has-pending-zoom-slot::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #F59E0B;
+  }
+
+  .cal-day-cell.active.has-pending-zoom-slot::after {
+    background: #FFFFFF;
+  }
+
+  .slot-item-btn.slot-no-zoom {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  .slot-item-btn.slot-no-zoom:hover {
+    background: #FEF3C7;
+    border-color: #F59E0B;
+    transform: none;
+  }
+
+  .slot-status-badge.no-zoom {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+  }
+</style>
+@endpush
+
 @section('content')
   <!-- =========================================================================
        1. TOP BANNER "DISETUJUI" WITH "MASUK ZOOM" (Jika Ada Sesi Terkonfirmasi)
@@ -98,10 +135,14 @@
 
       <!-- Calendar Legend & Quick Controls -->
       <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--c-border-light); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--c-text-muted);">
-        <div style="display:flex; align-items:center; gap:16px;">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
           <span style="display:inline-flex; align-items:center; gap:6px;">
             <span style="width:8px; height:8px; background:#10B981; border-radius:50%;"></span>
-            Slot Terbuka Psikolog
+            Siap Dibooking (Ada Zoom)
+          </span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="width:8px; height:8px; background:#F59E0B; border-radius:50%;"></span>
+            Menunggu Link Zoom
           </span>
           <span style="display:inline-flex; align-items:center; gap:6px;">
             <span style="width:8px; height:8px; background:var(--c-primary); border-radius:50%;"></span>
@@ -158,7 +199,7 @@
                    id="pskChoice_{{ $psk->id_psikolog }}"
                    data-id="{{ $psk->id_psikolog }}" 
                    data-nama="{{ $psk->nama }}"
-                   onclick="choosePsikolog('{{ $psk->id_psikolog }}', '{{ addslashes($psk->nama) }}')"
+                   onclick="choosePsikologById('{{ $psk->id_psikolog }}')"
                    style="border:1.5px solid {{ $isFirst ? 'var(--c-primary)' : 'var(--c-border)' }}; border-radius:12px; padding:10px 14px; background:{{ $isFirst ? '#F0F7FD' : '#FFFFFF' }}; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:all 0.2s ease;">
                 <div style="display:flex; align-items:center; gap:12px;">
                   <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg, #30618C 0%, #1D4363 100%); color:#fff; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
@@ -242,10 +283,11 @@
   ];
   const indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-  // Parse today and initial selected date
-  const now = new Date();
-  let currentYear = now.getFullYear();
-  let currentMonth = now.getMonth(); // 0 - 11
+  // Parse today and initial selected date (sinkron dengan zona waktu server)
+  const serverTodayStr = @json(now()->toDateString());
+  const serverTodayParts = serverTodayStr.split('-').map(n => parseInt(n, 10));
+  let currentYear = serverTodayParts[0];
+  let currentMonth = serverTodayParts[1] - 1; // 0 - 11
   
   // Format helpers
   function padZero(num) {
@@ -254,6 +296,39 @@
 
   function toISODate(y, m, d) {
     return `${y}-${padZero(m + 1)}-${padZero(d)}`;
+  }
+
+  function getSlotIsoDate(slot) {
+    return slot && slot.tanggal_konsultasi ? String(slot.tanggal_konsultasi).substring(0, 10) : '';
+  }
+
+  function hasZoomLink(slot) {
+    return Boolean(slot && slot.link_zoom && String(slot.link_zoom).trim().length > 0);
+  }
+
+  function notifyMissingZoomSlot(timeLabel) {
+    selectedSlotId = null;
+    selectedSlotTime = null;
+    const idInput = document.getElementById('bookingIdKonsultasi');
+    const timeInput = document.getElementById('bookingWaktuMulai');
+    const summarySlot = document.getElementById('selectedSlotSummary');
+    if (idInput) idInput.value = '';
+    if (timeInput) timeInput.value = '';
+    if (summarySlot) summarySlot.innerHTML = '<span style="color:#B45309; font-weight:600;">Menunggu Link Zoom</span>';
+
+    document.querySelectorAll('#timeSlotsContainer .slot-item-btn').forEach(b => b.classList.remove('selected'));
+
+    const msg = `Psikolog belum menambahkan link Zoom untuk slot ${timeLabel || 'ini'}. Anda belum dapat melakukan booking sebelum link Zoom dilengkapi.`;
+    if (window.byouthAlert) {
+      window.byouthAlert({
+        title: 'Slot Belum Dapat Dibooking',
+        text: msg,
+        icon: 'warning',
+        confirmText: 'Mengerti'
+      });
+    } else {
+      alert(msg);
+    }
   }
 
   function formatDisplayDate(isoStr) {
@@ -267,9 +342,9 @@
     return `${dayName}, ${dayNum} ${monthName} ${yr}`;
   }
 
-  let selectedDateStr = toISODate(currentYear, currentMonth, now.getDate());
-  let selectedPsikologId = "{{ $psikologs->first()->id_psikolog ?? '' }}";
-  let selectedPsikologNama = "{{ addslashes($psikologs->first()->nama ?? 'Psikolog Pembimbing') }}";
+  let selectedDateStr = serverTodayStr;
+  let selectedPsikologId = @json((string) ($psikologs->first()->id_psikolog ?? ''));
+  let selectedPsikologNama = @json($psikologs->first()->nama ?? 'Psikolog Pembimbing');
   let selectedSlotId = null;
   let selectedSlotTime = null;
 
@@ -291,7 +366,7 @@
     const totalDays = new Date(year, month + 1, 0).getDate();
     const prevMonthDays = new Date(year, month, 0).getDate();
 
-    const todayDate = new Date();
+    const todayDate = new Date(serverTodayParts[0], serverTodayParts[1] - 1, serverTodayParts[2]);
     todayDate.setHours(0, 0, 0, 0);
 
     // 1. Previous month padding cells
@@ -314,11 +389,9 @@
       const isToday = cellDate.getTime() === todayDate.getTime();
       const isSelected = (isoStr === selectedDateStr);
 
-      // Check if this date has available slots from psychologists
-      const hasSlot = openSlotsData.some(slot => {
-        const slotDate = slot.tanggal_konsultasi ? slot.tanggal_konsultasi.substring(0, 10) : '';
-        return slotDate === isoStr;
-      });
+      // Check if this date has ready slots (with Zoom) or pending-zoom slots
+      const hasReadySlot = openSlotsData.some(slot => getSlotIsoDate(slot) === isoStr && hasZoomLink(slot));
+      const hasPendingZoomSlot = !hasReadySlot && openSlotsData.some(slot => getSlotIsoDate(slot) === isoStr && !hasZoomLink(slot));
 
       let classes = ['cal-day-cell'];
       if (isPast) {
@@ -326,7 +399,8 @@
       } else {
         if (isSelected) classes.push('active');
         if (isToday) classes.push('is-today');
-        if (hasSlot) classes.push('has-available-slot');
+        if (hasReadySlot) classes.push('has-available-slot');
+        if (hasPendingZoomSlot) classes.push('has-pending-zoom-slot');
       }
 
       cell.className = classes.join(' ');
@@ -384,26 +458,54 @@
     const container = document.getElementById('dateSpecificSlotsSection');
     if (!container) return;
 
-    const matchedSlots = openSlotsData.filter(slot => {
-      const sDate = slot.tanggal_konsultasi ? slot.tanggal_konsultasi.substring(0, 10) : '';
-      return sDate === isoStr;
-    });
+    const matchedSlots = openSlotsData.filter(slot => getSlotIsoDate(slot) === isoStr);
+    const readySlots = matchedSlots.filter(hasZoomLink);
+    const pendingZoomSlots = matchedSlots.filter(slot => !hasZoomLink(slot));
 
-    if (matchedSlots.length > 0) {
+    if (readySlots.length > 0) {
       container.innerHTML = `
         <div style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:12px 14px; box-shadow:0 2px 8px rgba(16,185,129,0.08);">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
             <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; color:#166534;">
               <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,0.2);"></span>
-              <span>Slot Terbuka: <strong>${matchedSlots.length} Sesi Siap Dipilih</strong></span>
+              <span>Slot Terbuka: <strong>${readySlots.length} Sesi Siap Dipilih</strong></span>
             </div>
             <span style="font-size:11.5px; font-weight:700; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:99px;">
               Tersedia
             </span>
           </div>
           <p style="margin:0; font-size:12px; color:#15803D; line-height:1.4;">
-            Silakan pilih psikolog dan slot jam yang Anda inginkan pada formulir di sebelah kanan.
+            Silakan pilih psikolog dan slot jam yang Anda inginkan pada formulir di sebelah kanan.${pendingZoomSlots.length > 0 ? ` (${pendingZoomSlots.length} slot lainnya masih menunggu link Zoom psikolog.)` : ''}
           </p>
+        </div>
+      `;
+    } else if (pendingZoomSlots.length > 0) {
+      container.innerHTML = `
+        <div style="background:#FFFBEB; border:1.5px solid #FCD34D; border-radius:12px; padding:12px 14px; box-shadow:0 2px 8px rgba(245,158,11,0.08);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; color:#92400E;">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#F59E0B;"></span>
+              <span>${pendingZoomSlots.length} Slot Belum Dapat Dibooking</span>
+            </div>
+            <span style="font-size:11.5px; font-weight:700; color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:99px;">
+              Menunggu Zoom
+            </span>
+          </div>
+          <p style="margin:0; font-size:12px; color:#92400E; line-height:1.45;">
+            Psikolog belum menambahkan link Zoom untuk slot pada tanggal ini. Silakan pilih slot lain atau tunggu link Zoom ditambahkan.
+          </p>
+        </div>
+      `;
+    } else if (openSlotsData.length > 0) {
+      container.innerHTML = `
+        <div style="background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--c-text-muted);">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Tanggal <strong style="color:var(--c-text-heading);">${formatDisplayDate(isoStr)}</strong> belum ada slot. Tersedia <strong>${openSlotsData.length} slot</strong> pada tanggal bertanda titik pada kalender.</span>
+          </div>
+          <button type="button" onclick="jumpToNearestSlot()" class="btn-step-action btn-outline-action" style="padding:5px 10px; font-size:11.5px; border-radius:8px; background:#FFFFFF;">
+            Lihat Slot Terdekat
+          </button>
         </div>
       `;
     } else {
@@ -424,18 +526,16 @@
 
     // Filter matching slots for this psychologist & date
     const matchingSlots = openSlotsData.filter(slot => {
-      const sDate = slot.tanggal_konsultasi ? slot.tanggal_konsultasi.substring(0, 10) : '';
-      return sDate === selectedDateStr && String(slot.id_psikolog) === String(selectedPsikologId);
+      return getSlotIsoDate(slot) === selectedDateStr && String(slot.id_psikolog) === String(selectedPsikologId);
     });
 
     // Check if slots exist for other psychologists on this date
     const otherSlots = openSlotsData.filter(slot => {
-      const sDate = slot.tanggal_konsultasi ? slot.tanggal_konsultasi.substring(0, 10) : '';
-      return sDate === selectedDateStr && String(slot.id_psikolog) !== String(selectedPsikologId);
+      return getSlotIsoDate(slot) === selectedDateStr && String(slot.id_psikolog) !== String(selectedPsikologId);
     });
 
-    // Reset selected slot if not valid anymore
-    const isValidSelection = matchingSlots.some(s => String(s.id_konsultasi) === String(selectedSlotId));
+    // Reset selected slot if not valid anymore (or missing Zoom link)
+    const isValidSelection = matchingSlots.some(s => String(s.id_konsultasi) === String(selectedSlotId) && hasZoomLink(s));
     if (!isValidSelection) {
       selectedSlotId = null;
       selectedSlotTime = null;
@@ -448,8 +548,13 @@
     }
 
     if (matchingSlots.length > 0) {
+      const readyCount = matchingSlots.filter(hasZoomLink).length;
       if (badgeCount) {
-        badgeCount.innerHTML = `<span style="color:#10B981; font-weight:700;">${matchingSlots.length} slot tersedia</span>`;
+        if (readyCount > 0) {
+          badgeCount.innerHTML = `<span style="color:#10B981; font-weight:700;">${readyCount} slot siap booking</span>`;
+        } else {
+          badgeCount.innerHTML = `<span style="color:#B45309; font-weight:700;">Menunggu link Zoom</span>`;
+        }
       }
 
       let html = '';
@@ -457,24 +562,43 @@
         const start = slot.waktu_mulai ? slot.waktu_mulai.substring(0, 5) : '09:00';
         const end = slot.waktu_selesai ? slot.waktu_selesai.substring(0, 5) : '10:00';
         const timeLabel = `${start} - ${end} WIB`;
-        const isSelected = (String(slot.id_konsultasi) === String(selectedSlotId));
+        const slotHasZoom = hasZoomLink(slot);
+        const isSelected = slotHasZoom && (String(slot.id_konsultasi) === String(selectedSlotId));
 
-        html += `
-          <button type="button" class="slot-item-btn ${isSelected ? 'selected' : ''}" 
-                  data-id="${slot.id_konsultasi}"
-                  data-time="${slot.waktu_mulai}"
-                  data-label="${timeLabel}"
-                  onclick="selectSlotBtn(this, '${slot.id_konsultasi}', '${slot.waktu_mulai}', '${timeLabel}')">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span class="slot-time">${timeLabel}</span>
-            </div>
-            <span class="slot-status-badge available">${isSelected ? 'Tersedia (Dipilih)' : 'Tersedia'}</span>
-          </button>
-        `;
+        if (slotHasZoom) {
+          html += `
+            <button type="button" class="slot-item-btn ${isSelected ? 'selected' : ''}" 
+                    data-id="${slot.id_konsultasi}"
+                    data-time="${slot.waktu_mulai}"
+                    data-label="${timeLabel}"
+                    onclick="selectSlotBtn(this, '${slot.id_konsultasi}', '${slot.waktu_mulai}', '${timeLabel}')">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="slot-time">${timeLabel}</span>
+              </div>
+              <span class="slot-status-badge available">${isSelected ? 'Tersedia (Dipilih)' : 'Tersedia'}</span>
+            </button>
+          `;
+        } else {
+          html += `
+            <button type="button" class="slot-item-btn slot-no-zoom"
+                    data-id="${slot.id_konsultasi}"
+                    data-label="${timeLabel}"
+                    onclick="notifyMissingZoomSlot('${timeLabel}')">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span class="slot-time" style="color:#92400E;">${timeLabel}</span>
+              </div>
+              <span class="slot-status-badge no-zoom">Belum Ada Link Zoom</span>
+            </button>
+          `;
+        }
       });
       container.innerHTML = html;
     } else if (otherSlots.length > 0) {
@@ -494,7 +618,7 @@
           <div style="font-size:12px; color:var(--c-text-muted); line-height:1.4; margin-bottom:12px;">
             Psikolog ini belum membuka jadwal pada tanggal ini.
           </div>
-          <button type="button" onclick="choosePsikolog('${otherPskId}', '${otherPskName.replace(/'/g, "\\'")}')" 
+          <button type="button" onclick="choosePsikologById('${otherPskId}')" 
                   class="btn-step-action btn-outline-action" 
                   style="padding:6px 14px; font-size:12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; margin:0 auto; background:#FFFFFF;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -580,6 +704,38 @@
     renderDynamicTimeSlots();
   }
 
+  // Switch psychologist by ID (reads name from DOM card safely)
+  function choosePsikologById(id) {
+    const activeCard = document.getElementById('pskChoice_' + id);
+    const nama = activeCard ? (activeCard.getAttribute('data-nama') || 'Psikolog Pembimbing') : 'Psikolog Pembimbing';
+    choosePsikolog(id, nama);
+  }
+
+  // Jump calendar and psychologist selector to nearest available slot
+  function jumpToNearestSlot() {
+    if (!openSlotsData || openSlotsData.length === 0) return;
+    const firstSlot = openSlotsData.find(hasZoomLink) || openSlotsData[0];
+    const targetIso = getSlotIsoDate(firstSlot);
+    if (!targetIso) return;
+
+    const parts = targetIso.split('-').map(n => parseInt(n, 10));
+    if (parts.length === 3) {
+      currentYear = parts[0];
+      currentMonth = parts[1] - 1;
+      selectedDateStr = targetIso;
+
+      const hiddenDate = document.getElementById('bookingTanggalKonsultasi');
+      if (hiddenDate) hiddenDate.value = targetIso;
+      const summaryDate = document.getElementById('selectedDateSummary');
+      if (summaryDate) summaryDate.textContent = formatDisplayDate(targetIso);
+    }
+
+    if (firstSlot.id_psikolog) {
+      choosePsikologById(firstSlot.id_psikolog);
+    }
+    renderCalendar(currentYear, currentMonth);
+  }
+
   // Initialize events
   document.addEventListener('DOMContentLoaded', () => {
     // Navigation listeners
@@ -602,10 +758,9 @@
     });
 
     document.getElementById('btnCalToday').addEventListener('click', () => {
-      const curNow = new Date();
-      currentYear = curNow.getFullYear();
-      currentMonth = curNow.getMonth();
-      selectedDateStr = toISODate(currentYear, currentMonth, curNow.getDate());
+      currentYear = serverTodayParts[0];
+      currentMonth = serverTodayParts[1] - 1;
+      selectedDateStr = serverTodayStr;
       renderCalendar(currentYear, currentMonth);
       const summaryDate = document.getElementById('selectedDateSummary');
       if (summaryDate) summaryDate.textContent = formatDisplayDate(selectedDateStr);
@@ -617,6 +772,37 @@
     const summaryDate = document.getElementById('selectedDateSummary');
     if (summaryDate) summaryDate.textContent = formatDisplayDate(selectedDateStr);
 
+    // If today + default psychologist has no ready slot, automatically focus nearest available slot
+    if (openSlotsData.length > 0) {
+      const hasDefaultSlot = openSlotsData.some(
+        slot => getSlotIsoDate(slot) === selectedDateStr && String(slot.id_psikolog) === String(selectedPsikologId) && hasZoomLink(slot)
+      );
+      if (!hasDefaultSlot) {
+        const sameDayReady = openSlotsData.find(slot => getSlotIsoDate(slot) === selectedDateStr && hasZoomLink(slot));
+        if (sameDayReady && sameDayReady.id_psikolog) {
+          choosePsikologById(sameDayReady.id_psikolog);
+        } else if (openSlotsData.some(hasZoomLink)) {
+          jumpToNearestSlot();
+        } else {
+          const sameDayAny = openSlotsData.find(slot => getSlotIsoDate(slot) === selectedDateStr);
+          if (sameDayAny && sameDayAny.id_psikolog) {
+            choosePsikologById(sameDayAny.id_psikolog);
+          } else {
+            jumpToNearestSlot();
+          }
+        }
+      }
+
+      // Notifikasi langsung saat slot terbuka ada tetapi belum ada link Zoom sama sekali
+      if (!openSlotsData.some(hasZoomLink) && window.byouthToast) {
+        window.byouthToast({
+          type: 'warning',
+          message: 'Slot tersedia belum dapat dibooking karena psikolog belum menambahkan link Zoom.',
+          duration: 5000
+        });
+      }
+    }
+
     // Initial render
     renderCalendar(currentYear, currentMonth);
 
@@ -624,12 +810,25 @@
     const bookingForm = document.getElementById('formBookingKonsultasi');
     if (bookingForm) {
       bookingForm.addEventListener('submit', function(e) {
-        const waktu = document.getElementById('bookingWaktuMulai').value;
         const idKons = document.getElementById('bookingIdKonsultasi').value;
-        if (!waktu && !idKons) {
+        if (!idKons) {
           e.preventDefault();
-          if (window.showToastError) {
-            window.showToastError('Pilih Jam Konsultasi', 'Silakan pilih slot jam konsultasi yang tersedia terlebih dahulu.');
+          if (window.hideGlassLoading) window.hideGlassLoading();
+
+          const currentSlots = openSlotsData.filter(
+            slot => getSlotIsoDate(slot) === selectedDateStr && String(slot.id_psikolog) === String(selectedPsikologId)
+          );
+          const onlyZoomless = currentSlots.length > 0 && !currentSlots.some(hasZoomLink);
+
+          if (onlyZoomless && window.byouthAlert) {
+            window.byouthAlert({
+              title: 'Slot Belum Dapat Dibooking',
+              text: 'Psikolog belum menambahkan link Zoom pada jadwal yang tersedia di tanggal ini. Silakan tunggu hingga link Zoom dilengkapi atau pilih jadwal lain.',
+              icon: 'warning',
+              confirmText: 'Mengerti'
+            });
+          } else if (window.showToastError) {
+            window.showToastError('Pilih Jam Konsultasi', 'Silakan pilih slot jam konsultasi yang sudah memiliki link Zoom terlebih dahulu.');
           } else {
             alert('Silakan pilih slot jam konsultasi yang tersedia terlebih dahulu.');
           }

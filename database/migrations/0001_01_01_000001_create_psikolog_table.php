@@ -22,7 +22,7 @@ return new class extends Migration
             
             // tambahan: tidak ada di ERD
             $table->string('status', 20)->default('Aktif'); // tambahan: tidak ada di ERD
-            $table->string('no_telepon', 25)->nullable(); // tambahan: tidak ada di ERD
+            $table->unsignedBigInteger('no_telepon')->nullable(); // tambahan: tidak ada di ERD
             $table->string('spesialisasi')->nullable(); // tambahan: tidak ada di ERD
             $table->rememberToken(); // tambahan: tidak ada di ERD
             $table->timestamps();

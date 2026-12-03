@@ -42,14 +42,20 @@ class ProfilController extends Controller
             'jenis_kelamin' => 'nullable|string|in:Laki-laki,Perempuan',
             'sekolah' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
-            'no_telepon' => 'nullable|string|max:25',
+            'no_telepon' => ['nullable', 'regex:/^[0-9]+$/', 'digits_between:8,15'],
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
             'sekolah.required' => 'Asal sekolah wajib diisi.',
             'kelas.required' => 'Kelas wajib diisi.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka (tanpa huruf atau simbol).',
+            'no_telepon.digits_between' => 'Nomor telepon harus terdiri dari 8 hingga 15 digit angka.',
         ]);
+
+        $noTelepon = isset($validated['no_telepon']) && $validated['no_telepon'] !== ''
+            ? (int) $validated['no_telepon']
+            : null;
 
         $siswa->update([
             'nama' => $validated['nama'],
@@ -57,7 +63,7 @@ class ProfilController extends Controller
             'jenis_kelamin' => $validated['jenis_kelamin'] ?? $siswa->jenis_kelamin,
             'sekolah' => $validated['sekolah'],
             'kelas' => $validated['kelas'],
-            'no_telepon' => $validated['no_telepon'] ?? null,
+            'no_telepon' => $noTelepon,
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {

@@ -167,7 +167,7 @@
 
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">No. Telepon / WhatsApp</label>
-                <input type="text" name="no_telepon" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" title="Masukkan 8 hingga 15 digit angka saja" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div id="fieldSpesialisasiTambah" style="display: none; margin-bottom: 20px;">
@@ -228,7 +228,7 @@
 
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">No. Telepon / WhatsApp</label>
-                <input type="text" name="no_telepon" id="editNoTelepon" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="tel" name="no_telepon" id="editNoTelepon" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" title="Masukkan 8 hingga 15 digit angka saja" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div id="fieldSpesialisasiEdit" style="display: none; margin-bottom: 20px;">
