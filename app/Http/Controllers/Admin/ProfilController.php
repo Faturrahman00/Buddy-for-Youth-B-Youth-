@@ -39,20 +39,20 @@ class ProfilController extends Controller
         $adminId = $admin->id_admin ?? $admin->getKey();
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:admin,email,' . $adminId . ',id_admin|unique:siswa,email|unique:psikolog,email',
-            'jenis_kelamin' => 'nullable|string|in:Laki-laki,Perempuan',
+            'nama' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:admin,email,' . $adminId . ',id_admin|unique:siswa,email|unique:psikolog,email',
+            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Jenis kelamin harus Laki-laki atau Perempuan.',
         ]);
 
         $admin->nama = $validated['nama'];
         $admin->email = $validated['email'];
-        if (array_key_exists('jenis_kelamin', $validated)) {
-            $admin->jenis_kelamin = $validated['jenis_kelamin'] ?: null;
-        }
+        $admin->jenis_kelamin = $validated['jenis_kelamin'];
         $admin->save();
 
         if ($request->expectsJson() || $request->ajax()) {

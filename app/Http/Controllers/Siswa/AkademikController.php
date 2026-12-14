@@ -225,8 +225,8 @@ class AkademikController extends Controller
         $siswaId = $siswa->id_siswa ?? $siswa->getKey() ?? $siswa->id;
 
         $validated = $request->validate([
-            'mata_pelajaran' => 'required|string|max:100',
-            'mapel_semester' => 'required|string|max:50',
+            'mata_pelajaran' => 'required|string|max:50',
+            'mapel_semester' => 'required|string|max:20',
             'pengetahuan' => 'required|numeric|min:0|max:100',
             'keterampilan' => 'required|numeric|min:0|max:100',
         ], [

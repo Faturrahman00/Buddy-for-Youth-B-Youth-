@@ -201,7 +201,7 @@
 
             <div>
               <label class="form-label" style="font-weight:700; font-size:12.5px; display:block; margin-bottom:5px;">Tautan Zoom Sesi (Opsional)</label>
-              <input type="url" name="link_zoom" class="form-input" placeholder="https://zoom.us/j/..." style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
+              <input type="url" name="link_zoom" class="form-input" maxlength="255" placeholder="https://zoom.us/j/..." style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
               <div style="font-size:11px; color:var(--c-text-muted); margin-top:3px;">Opsional. Dapat diisi sekarang, nanti melalui edit jadwal, atau saat memverifikasi pengajuan siswa.</div>
             </div>
 

@@ -13,13 +13,12 @@ return new class extends Migration
     {
         Schema::create('admin', function (Blueprint $table) {
             $table->id('id_admin');
-            $table->string('nama');
-            $table->string('email')->unique();
-            $table->string('kata_sandi');
-            $table->string('jenis_kelamin', 20)->nullable();
+            $table->string('nama', 100);
+            $table->string('email', 100)->unique();
+            $table->string('kata_sandi', 100);
+            $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
             
             // tambahan: tidak ada di ERD
-            $table->string('status', 20)->default('Aktif'); // tambahan: tidak ada di ERD
             $table->rememberToken(); // tambahan: tidak ada di ERD
             $table->timestamps();
         });

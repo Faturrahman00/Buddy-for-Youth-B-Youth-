@@ -64,13 +64,13 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nama Lengkap</label>
         <div class="profil-field-value" id="displayNama">{{ $siswa->nama ?? '-' }}</div>
-        <input type="text" class="profil-field-input" id="inputNama" value="{{ $siswa->nama ?? '' }}" required style="display:none;">
+        <input type="text" class="profil-field-input" id="inputNama" value="{{ $siswa->nama ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <div class="profil-field-group">
         <label class="profil-field-label">Email</label>
         <div class="profil-field-value" id="displayEmail">{{ $siswa->email ?? '-' }}</div>
-        <input type="email" class="profil-field-input" id="inputEmail" value="{{ $siswa->email ?? '' }}" required style="display:none;">
+        <input type="email" class="profil-field-input" id="inputEmail" value="{{ $siswa->email ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <div class="profil-field-group">
@@ -82,9 +82,9 @@
 
       <div class="profil-field-group">
         <label class="profil-field-label">Jenis Kelamin</label>
-        <div class="profil-field-value" id="displayJK">{{ $siswa->jenis_kelamin ?? 'Belum diatur' }}</div>
-        <select class="profil-field-input" id="inputJK" style="display:none;">
-          <option value="" {{ empty($siswa->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
+        <div class="profil-field-value" id="displayJK">{{ $siswa->jenis_kelamin ?? '-' }}</div>
+        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" required style="display:none;">
+          <option value="" disabled {{ empty($siswa->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
           <option value="Laki-laki" {{ ($siswa->jenis_kelamin === 'Laki-laki') ? 'selected' : '' }}>Laki-laki</option>
           <option value="Perempuan" {{ ($siswa->jenis_kelamin === 'Perempuan') ? 'selected' : '' }}>Perempuan</option>
         </select>
@@ -93,13 +93,18 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Asal Sekolah</label>
         <div class="profil-field-value" id="displaySekolah">{{ $siswa->sekolah ?? '-' }}</div>
-        <input type="text" class="profil-field-input" id="inputSekolah" value="{{ $siswa->sekolah ?? '' }}" required style="display:none;">
+        <input type="text" class="profil-field-input" id="inputSekolah" value="{{ $siswa->sekolah ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <div class="profil-field-group">
         <label class="profil-field-label">Kelas</label>
         <div class="profil-field-value" id="displayKelas">{{ $siswa->kelas ?? '-' }}</div>
-        <input type="text" class="profil-field-input" id="inputKelas" value="{{ $siswa->kelas ?? '' }}" required style="display:none;">
+        <select name="kelas" class="profil-field-input" id="inputKelas" required style="display:none;">
+          <option value="" disabled {{ empty($siswa->kelas) ? 'selected' : '' }}>Pilih Kelas</option>
+          <option value="Kelas 10" {{ ($siswa->kelas === 'Kelas 10') ? 'selected' : '' }}>Kelas 10</option>
+          <option value="Kelas 11" {{ ($siswa->kelas === 'Kelas 11') ? 'selected' : '' }}>Kelas 11</option>
+          <option value="Kelas 12" {{ ($siswa->kelas === 'Kelas 12') ? 'selected' : '' }}>Kelas 12</option>
+        </select>
       </div>
 
       <div class="profil-field-group">

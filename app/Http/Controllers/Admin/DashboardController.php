@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $totalAdmin = Admin::count();
         $totalPengguna = $totalSiswa + $totalPsikolog + $totalAdmin;
         $totalProdi = ProgramStudi::count();
-        $totalSoal = SoalAsesmen::count();
+        $totalSoal = SoalAsesmen::whereNull('id_siswa')->count();
         $totalKonsultasi = Konsultasi::count();
 
         // Ambil 5 user terbaru dari gabungan siswa & psikolog

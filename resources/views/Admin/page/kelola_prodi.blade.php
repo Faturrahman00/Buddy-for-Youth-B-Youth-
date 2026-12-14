@@ -108,11 +108,11 @@
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 14px;">
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Kode Prodi</label>
-                    <input type="text" name="kode_prodi" required placeholder="PRODI-06" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                    <input type="text" name="kode_prodi" maxlength="30" required placeholder="PRODI-06" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Nama Program Studi</label>
-                    <input type="text" name="nama_prodi" required placeholder="Contoh: Teknik Biomedis" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                    <input type="text" name="nama_prodi" maxlength="100" required placeholder="Contoh: Teknik Biomedis" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
                 </div>
             </div>
 
@@ -148,11 +148,11 @@
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 14px;">
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Kode Prodi</label>
-                    <input type="text" name="kode_prodi" id="editKodeProdi" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                    <input type="text" name="kode_prodi" id="editKodeProdi" maxlength="30" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Nama Program Studi</label>
-                    <input type="text" name="nama_prodi" id="editNamaProdi" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                    <input type="text" name="nama_prodi" id="editNamaProdi" maxlength="100" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
                 </div>
             </div>
 

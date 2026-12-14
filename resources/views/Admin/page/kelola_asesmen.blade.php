@@ -4,23 +4,20 @@
 
 @section('content')
 @php
-    $pageTitle = 'Kelola Asesmen dan Jawaban';
+    $pageTitle = 'Kelola Bank Soal Asesmen';
     $active = 'kelola-asesmen';
 @endphp
 
 <div class="steps-card-container" style="padding: 24px;">
-    <!-- Tabs Navigation -->
-    <div style="display: flex; gap: 24px; border-bottom: 1.5px solid var(--c-border); margin-bottom: 24px;">
-        <button type="button" id="tabBtnSoal" onclick="switchAsesmenTab('soal')" style="padding-bottom: 12px; border-bottom: 2px solid var(--c-text-heading); font-weight: 800; color: var(--c-text-heading); font-size: 15px; cursor: pointer; background: transparent; border-top: none; border-left: none; border-right: none;">
+    <!-- Section Header -->
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid var(--c-border); padding-bottom: 12px; margin-bottom: 24px;">
+        <h2 style="font-weight: 800; color: var(--c-text-heading); font-size: 16px; margin: 0;">
             Kelola Bank Soal Asesmen ({{ $soals->count() }})
-        </button>
-        <button type="button" id="tabBtnRiwayat" onclick="switchAsesmenTab('riwayat')" style="padding-bottom: 12px; border-bottom: 2px solid transparent; font-weight: 600; color: var(--c-text-muted); font-size: 15px; cursor: pointer; background: transparent; border-top: none; border-left: none; border-right: none;">
-            Riwayat Asesmen Siswa ({{ $riwayatAsesmen->total() }})
-        </button>
+        </h2>
     </div>
 
-    <!-- TAB 1: BANK SOAL ASESMEN -->
-    <div id="tabContentSoal">
+    <!-- BANK SOAL ASESMEN -->
+    <div>
         <!-- Filters & Actions -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -28,7 +25,7 @@
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                     @php
                         $dimensiList = [
-                            'SEMUA' => 'Semua (42)',
+                            'SEMUA' => 'Semua (' . ($totalBankSoal ?? $soals->count()) . ')',
                             'R' => 'R — Realistic',
                             'I' => 'I — Investigative',
                             'A' => 'A — Artistic',
@@ -124,79 +121,6 @@
             @endforelse
         </div>
     </div>
-
-    <!-- TAB 2: RIWAYAT & HASIL ASESMEN SISWA -->
-    <div id="tabContentRiwayat" style="display: none;">
-        <div style="overflow-x: auto; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); background: var(--c-white);">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                <thead>
-                    <tr style="background-color: var(--c-bg); border-bottom: 1.5px solid var(--c-border);">
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase;">ID Asesmen</th>
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase;">Nama Siswa</th>
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase;">Tanggal</th>
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase;">Hasil Analisis</th>
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase;">Rekomendasi Teratas</th>
-                        <th style="padding: 16px; font-weight: 800; color: var(--c-text-heading); text-transform: uppercase; text-align: center;">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($riwayatAsesmen as $item)
-                        <tr style="border-bottom: 1px solid var(--c-border);">
-                            <td style="padding: 16px; font-weight: 700; color: var(--c-text-heading);">ASM-{{ str_pad($item->id, 3, '0', STR_PAD_LEFT) }}</td>
-                            <td style="padding: 16px;">
-                                <div style="font-weight: 700; color: var(--c-text-heading);">{{ $item->user->name ?? 'Siswa' }}</div>
-                                <div style="font-size: 12px; color: var(--c-text-muted);">{{ $item->user->email ?? '-' }}</div>
-                            </td>
-                            <td style="padding: 16px; color: var(--c-text-muted); font-size: 13px;">
-                                {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d M Y, H:i') : '-' }}
-                            </td>
-                            <td style="padding: 16px; font-size: 13px;">
-                                @if($item->hasilAsesmen)
-                                    <div style="font-weight: 700; color: var(--c-primary); margin-bottom: 3px;">Kode: {{ $item->hasilAsesmen->holland_code ?? 'Holland RIASEC' }}</div>
-                                    <div style="color: var(--c-text-body); font-size: 12px; line-height: 1.4;">{{ Str::limit($item->hasilAsesmen->minat, 70) }}</div>
-                                @else
-                                    <span style="color: var(--c-text-muted); font-style: italic;">Sedang diproses</span>
-                                @endif
-                            </td>
-                            <td style="padding: 16px;">
-                                @if($item->hasilAsesmen && $item->hasilAsesmen->rekomendasi->isNotEmpty())
-                                    @php $topRec = $item->hasilAsesmen->rekomendasi->first(); @endphp
-                                    <span style="font-weight: 700; color: var(--c-primary); font-size: 13px;">{{ $topRec->programStudi->nama_prodi ?? 'Prodi' }}</span>
-                                    <span style="margin-left: 6px; padding: 2px 6px; background: #EBFDF2; color: #027A48; font-size: 11px; font-weight: 700; border-radius: 4px;">{{ $topRec->skor }}% Cocok</span>
-                                @else
-                                    <span style="color: var(--c-text-muted); font-size: 13px;">-</span>
-                                @endif
-                            </td>
-                            <td style="padding: 16px; text-align: center;">
-                                <form action="{{ route('admin.asesmen.destroy_siswa', $item->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Hapus riwayat asesmen siswa ini?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" style="padding: 6px 12px; border: 1px solid #FECDCA; background: #FFF4F2; color: #B42318; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer;">
-                                        HAPUS
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" style="padding: 32px; text-align: center; color: var(--c-text-muted);">
-                                Belum ada riwayat pengerjaan asesmen siswa.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="table-pagination-footer" style="margin-top: 20px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #FAFCFE;">
-            <span class="pagination-info" style="font-size: 13px; color: var(--c-text-muted);">
-                Menampilkan <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->firstItem() ?? 0 }}</strong> - <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->lastItem() ?? 0 }}</strong> dari <strong style="color: var(--c-text-heading);">{{ $riwayatAsesmen->total() }}</strong> riwayat asesmen
-            </span>
-            <div>
-                {{ $riwayatAsesmen->links('components.pagination') }}
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- ================= MODAL TAMBAH SOAL ================= -->
@@ -209,25 +133,16 @@
 
         <form action="{{ route('admin.asesmen.store') }}" method="POST">
             @csrf
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Dimensi Holland RIASEC</label>
-                    <select name="tipe_riasec" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
-                        <option value="R - Realistic">R — Realistic (Praktikal & Keteknikan)</option>
-                        <option value="I - Investigative">I — Investigative (Analitis & Riset Ilmiah)</option>
-                        <option value="A - Artistic">A — Artistic (Kreatif, Desain & Ekspresi Seni)</option>
-                        <option value="S - Social">S — Social (Sosial, Pelayanan & Kolaborasi)</option>
-                        <option value="E - Enterprising">E — Enterprising (Kepemimpinan, Negosiasi & Bisnis)</option>
-                        <option value="C - Conventional">C — Conventional (Organisasi, Data & Keteraturan)</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">ID Asesmen (PK)</label>
-                    <div style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; background: #F8FAFC; color: var(--c-text-heading); font-weight: 700; display: flex; align-items: center; justify-content: space-between;">
-                        <span>#Otomatis</span>
-                        <span style="font-size: 11px; font-weight: 700; color: var(--c-primary); background: #EAF2F8; padding: 2px 8px; border-radius: 4px;">Auto Increment</span>
-                    </div>
-                </div>
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Dimensi Holland RIASEC</label>
+                <select name="tipe_riasec" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="R - Realistic">R — Realistic (Praktikal & Keteknikan)</option>
+                    <option value="I - Investigative">I — Investigative (Analitis & Riset Ilmiah)</option>
+                    <option value="A - Artistic">A — Artistic (Kreatif, Desain & Ekspresi Seni)</option>
+                    <option value="S - Social">S — Social (Sosial, Pelayanan & Kolaborasi)</option>
+                    <option value="E - Enterprising">E — Enterprising (Kepemimpinan, Negosiasi & Bisnis)</option>
+                    <option value="C - Conventional">C — Conventional (Organisasi, Data & Keteraturan)</option>
+                </select>
             </div>
 
             <div style="margin-bottom: 16px;">
@@ -262,25 +177,16 @@
         <form id="formEditSoal" method="POST">
             @csrf
             @method('PUT')
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Dimensi Holland RIASEC</label>
-                    <select name="tipe_riasec" id="editSoalTipeRiasec" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
-                        <option value="R - Realistic">R — Realistic (Praktikal & Keteknikan)</option>
-                        <option value="I - Investigative">I — Investigative (Analitis & Riset Ilmiah)</option>
-                        <option value="A - Artistic">A — Artistic (Kreatif, Desain & Ekspresi Seni)</option>
-                        <option value="S - Social">S — Social (Sosial, Pelayanan & Kolaborasi)</option>
-                        <option value="E - Enterprising">E — Enterprising (Kepemimpinan, Negosiasi & Bisnis)</option>
-                        <option value="C - Conventional">C — Conventional (Organisasi, Data & Keteraturan)</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">ID Asesmen (PK)</label>
-                    <div style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; background: #F8FAFC; color: var(--c-text-heading); font-weight: 700; display: flex; align-items: center; justify-content: space-between;">
-                        <span id="editSoalNomorText">#1</span>
-                        <span style="font-size: 11px; font-weight: 700; color: var(--c-primary); background: #EAF2F8; padding: 2px 8px; border-radius: 4px;">Primary Key</span>
-                    </div>
-                </div>
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Dimensi Holland RIASEC</label>
+                <select name="tipe_riasec" id="editSoalTipeRiasec" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="R - Realistic">R — Realistic (Praktikal & Keteknikan)</option>
+                    <option value="I - Investigative">I — Investigative (Analitis & Riset Ilmiah)</option>
+                    <option value="A - Artistic">A — Artistic (Kreatif, Desain & Ekspresi Seni)</option>
+                    <option value="S - Social">S — Social (Sosial, Pelayanan & Kolaborasi)</option>
+                    <option value="E - Enterprising">E — Enterprising (Kepemimpinan, Negosiasi & Bisnis)</option>
+                    <option value="C - Conventional">C — Conventional (Organisasi, Data & Keteraturan)</option>
+                </select>
             </div>
 
             <div style="margin-bottom: 16px;">
@@ -305,33 +211,6 @@
 </div>
 
 <script>
-function switchAsesmenTab(tab) {
-    const tabSoal = document.getElementById('tabContentSoal');
-    const tabRiwayat = document.getElementById('tabContentRiwayat');
-    const btnSoal = document.getElementById('tabBtnSoal');
-    const btnRiwayat = document.getElementById('tabBtnRiwayat');
-
-    if (tab === 'soal') {
-        tabSoal.style.display = 'block';
-        tabRiwayat.style.display = 'none';
-        btnSoal.style.borderBottomColor = 'var(--c-text-heading)';
-        btnSoal.style.color = 'var(--c-text-heading)';
-        btnSoal.style.fontWeight = '800';
-        btnRiwayat.style.borderBottomColor = 'transparent';
-        btnRiwayat.style.color = 'var(--c-text-muted)';
-        btnRiwayat.style.fontWeight = '600';
-    } else {
-        tabSoal.style.display = 'none';
-        tabRiwayat.style.display = 'block';
-        btnRiwayat.style.borderBottomColor = 'var(--c-text-heading)';
-        btnRiwayat.style.color = 'var(--c-text-heading)';
-        btnRiwayat.style.fontWeight = '800';
-        btnSoal.style.borderBottomColor = 'transparent';
-        btnSoal.style.color = 'var(--c-text-muted)';
-        btnSoal.style.fontWeight = '600';
-    }
-}
-
 function openModalTambahSoal() {
     document.getElementById('modalTambahSoal').style.display = 'flex';
 }
@@ -354,7 +233,6 @@ function openModalEditSoal(soal) {
         'C': 'C - Conventional'
     };
     document.getElementById('editSoalTipeRiasec').value = mapVal[typeChar] || 'R - Realistic';
-    document.getElementById('editSoalNomorText').textContent = '#' + (soal.id_asesmen || soal.id || '1');
     document.getElementById('editSoalPertanyaan').value = soal.pertanyaan || '';
 
     modal.style.display = 'flex';

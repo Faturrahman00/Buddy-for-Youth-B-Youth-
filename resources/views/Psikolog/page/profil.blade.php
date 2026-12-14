@@ -71,14 +71,14 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nama Lengkap &amp; Gelar</label>
         <div class="profil-field-value" id="displayNama">{{ $psikolog->nama ?? '-' }}</div>
-        <input type="text" name="nama" class="profil-field-input" id="inputNama" value="{{ $psikolog->nama ?? '' }}" required style="display:none;">
+        <input type="text" name="nama" class="profil-field-input" id="inputNama" value="{{ $psikolog->nama ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <!-- Email Resmi -->
       <div class="profil-field-group">
         <label class="profil-field-label">Email Resmi</label>
         <div class="profil-field-value" id="displayEmail">{{ $psikolog->email ?? '-' }}</div>
-        <input type="email" name="email" class="profil-field-input" id="inputEmail" value="{{ $psikolog->email ?? '' }}" required style="display:none;">
+        <input type="email" name="email" class="profil-field-input" id="inputEmail" value="{{ $psikolog->email ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <!-- Role Akun -->
@@ -93,15 +93,15 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nomor SIP Psikolog</label>
         <div class="profil-field-value" id="displaySip">{{ $psikolog->no_sip ?? '-' }}</div>
-        <input type="text" name="no_sip" class="profil-field-input" id="inputSip" value="{{ $psikolog->no_sip ?? '' }}" placeholder="Contoh: 8829/PSI/2020" style="display:none;">
+        <input type="text" name="no_sip" class="profil-field-input" id="inputSip" value="{{ $psikolog->no_sip ?? '' }}" maxlength="50" placeholder="Contoh: 8829/PSI/2020" style="display:none;">
       </div>
 
       <!-- Jenis Kelamin -->
       <div class="profil-field-group">
         <label class="profil-field-label">Jenis Kelamin</label>
-        <div class="profil-field-value" id="displayJK">{{ $psikolog->jenis_kelamin ?? 'Belum diatur' }}</div>
-        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" style="display:none;">
-          <option value="" {{ empty($psikolog->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
+        <div class="profil-field-value" id="displayJK">{{ $psikolog->jenis_kelamin ?? '-' }}</div>
+        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" required style="display:none;">
+          <option value="" disabled {{ empty($psikolog->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
           <option value="Laki-laki" {{ ($psikolog->jenis_kelamin === 'Laki-laki') ? 'selected' : '' }}>Laki-laki</option>
           <option value="Perempuan" {{ ($psikolog->jenis_kelamin === 'Perempuan') ? 'selected' : '' }}>Perempuan</option>
         </select>
@@ -118,7 +118,7 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Pendidikan Terakhir</label>
         <div class="profil-field-value" id="displayPendidikan">{{ $psikolog->pendidikan_terakhir ?? '-' }}</div>
-        <input type="text" name="pendidikan_terakhir" class="profil-field-input" id="inputPendidikan" value="{{ $psikolog->pendidikan_terakhir ?? '' }}" placeholder="Contoh: Magister Psikologi Profesi — Universitas Indonesia" style="display:none;">
+        <input type="text" name="pendidikan_terakhir" class="profil-field-input" id="inputPendidikan" value="{{ $psikolog->pendidikan_terakhir ?? '' }}" maxlength="150" placeholder="Contoh: Magister Psikologi Profesi — Universitas Indonesia" style="display:none;">
       </div>
 
       <!-- Tanggal Bergabung -->
@@ -144,7 +144,7 @@
         <div class="profil-field-value" id="displaySpesialisasi" style="font-weight: 500; color: var(--c-text-body); line-height: 1.6;">
           {{ $psikolog->spesialisasi ?? 'Asesmen Minat Bakat Remaja, Penjurusan Perguruan Tinggi SNBP/SNBT, Validasi Kesiapan Mental Akademik, dan Pemetaan Potensi Karier.' }}
         </div>
-        <textarea name="spesialisasi" class="profil-field-input" id="inputSpesialisasi" rows="3" placeholder="Tuliskan fokus keahlian psikologis atau bidang spesialisasi bimbingan Anda..." style="display:none;">{{ $psikolog->spesialisasi ?? '' }}</textarea>
+        <textarea name="spesialisasi" class="profil-field-input" id="inputSpesialisasi" rows="3" maxlength="150" placeholder="Tuliskan fokus keahlian psikologis atau bidang spesialisasi bimbingan Anda..." style="display:none;">{{ $psikolog->spesialisasi ?? '' }}</textarea>
       </div>
 
     </div>
@@ -193,6 +193,14 @@
         inp.style.display = 'none';
       }
     });
+    const dispJK = document.getElementById('displayJK');
+    const inpJK = document.getElementById('inputJK');
+    if (dispJK && inpJK) {
+      const jkVal = dispJK.textContent.trim();
+      if (jkVal === 'Laki-laki' || jkVal === 'Perempuan') {
+        inpJK.value = jkVal;
+      }
+    }
     if (editActions) editActions.style.display = 'none';
     if (btnEdit) btnEdit.style.display = 'inline-flex';
   };
@@ -208,6 +216,16 @@
       const no_telepon = document.getElementById('inputTelepon')?.value.trim();
       const pendidikan_terakhir = document.getElementById('inputPendidikan')?.value.trim();
       const spesialisasi = document.getElementById('inputSpesialisasi')?.value.trim();
+
+      if (jenis_kelamin !== 'Laki-laki' && jenis_kelamin !== 'Perempuan') {
+        const msg = 'Jenis kelamin wajib dipilih (Laki-laki atau Perempuan).';
+        if (window.byouthAlert) {
+          window.byouthAlert({ title: 'Jenis Kelamin Wajib Dipilih', text: msg, icon: 'warning' });
+        } else {
+          alert(msg);
+        }
+        return;
+      }
 
       if (no_telepon && !/^[0-9]{8,15}$/.test(no_telepon)) {
         const msg = 'Nomor telepon hanya boleh berisi angka (8-15 digit, tanpa huruf atau simbol).';
@@ -252,7 +270,7 @@
         if (document.getElementById('displayNama')) document.getElementById('displayNama').textContent = res.data.nama;
         if (document.getElementById('displayEmail')) document.getElementById('displayEmail').textContent = res.data.email;
         if (document.getElementById('displaySip')) document.getElementById('displaySip').textContent = res.data.no_sip || '-';
-        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || 'Belum diatur';
+        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || '-';
         if (document.getElementById('displayTelepon')) document.getElementById('displayTelepon').textContent = res.data.no_telepon || 'Belum diatur';
         if (document.getElementById('inputTelepon')) document.getElementById('inputTelepon').value = res.data.no_telepon || '';
         if (document.getElementById('displayPendidikan')) document.getElementById('displayPendidikan').textContent = res.data.pendidikan_terakhir || '-';

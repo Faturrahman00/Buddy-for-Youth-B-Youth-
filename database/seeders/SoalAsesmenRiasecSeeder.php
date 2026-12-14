@@ -83,7 +83,6 @@ class SoalAsesmenRiasecSeeder extends Seeder
                     'id_siswa' => null, // Master bank soal asesmen
                     'tipe_riasec' => $kategoriMap[$type] ?? $type,
                     'pertanyaan' => $text,
-                    'status' => 'aktif',
                     'tanggal' => now(),
                 ]
             );

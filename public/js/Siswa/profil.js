@@ -29,6 +29,22 @@
       const inp  = document.getElementById('input' + f);
       if (disp && inp) { disp.style.display = 'block'; inp.style.display = 'none'; }
     });
+    const dispJK = document.getElementById('displayJK');
+    const inpJK = document.getElementById('inputJK');
+    if (dispJK && inpJK) {
+      const jkVal = dispJK.textContent.trim();
+      if (jkVal === 'Laki-laki' || jkVal === 'Perempuan') {
+        inpJK.value = jkVal;
+      }
+    }
+    const dispKelas = document.getElementById('displayKelas');
+    const inpKelas = document.getElementById('inputKelas');
+    if (dispKelas && inpKelas) {
+      const klsVal = dispKelas.textContent.trim();
+      if (klsVal === 'Kelas 10' || klsVal === 'Kelas 11' || klsVal === 'Kelas 12') {
+        inpKelas.value = klsVal;
+      }
+    }
     if (editActions) editActions.style.display = 'none';
     btnEdit.style.display = 'inline-flex';
   };
@@ -38,8 +54,28 @@
     const email = document.getElementById('inputEmail')?.value.trim();
     const jk = document.getElementById('inputJK')?.value;
     const sekolah = document.getElementById('inputSekolah')?.value.trim();
-    const kelas = document.getElementById('inputKelas')?.value.trim();
+    const kelas = document.getElementById('inputKelas')?.value;
     const telepon = document.getElementById('inputTelepon')?.value.trim();
+
+    if (jk !== 'Laki-laki' && jk !== 'Perempuan') {
+      const msg = 'Jenis kelamin wajib dipilih (Laki-laki atau Perempuan).';
+      if (window.byouthAlert) {
+        window.byouthAlert({ title: 'Jenis Kelamin Wajib Dipilih', text: msg, icon: 'warning' });
+      } else {
+        alert(msg);
+      }
+      return;
+    }
+
+    if (kelas !== 'Kelas 10' && kelas !== 'Kelas 11' && kelas !== 'Kelas 12') {
+      const msg = 'Kelas wajib dipilih (Kelas 10, Kelas 11, atau Kelas 12).';
+      if (window.byouthAlert) {
+        window.byouthAlert({ title: 'Kelas Wajib Dipilih', text: msg, icon: 'warning' });
+      } else {
+        alert(msg);
+      }
+      return;
+    }
 
     if (telepon && !/^[0-9]{8,15}$/.test(telepon)) {
       const msg = 'Nomor telepon hanya boleh berisi angka (8-15 digit, tanpa huruf atau simbol).';
@@ -84,7 +120,7 @@
         // Perbarui teks tampilan di profil
         if (document.getElementById('displayNama')) document.getElementById('displayNama').textContent = res.data.nama;
         if (document.getElementById('displayEmail')) document.getElementById('displayEmail').textContent = res.data.email;
-        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || 'Belum diatur';
+        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || '-';
         if (document.getElementById('displaySekolah')) document.getElementById('displaySekolah').textContent = res.data.sekolah;
         if (document.getElementById('displayKelas')) document.getElementById('displayKelas').textContent = res.data.kelas;
         if (document.getElementById('displayTelepon')) document.getElementById('displayTelepon').textContent = res.data.no_telepon || 'Belum diatur';

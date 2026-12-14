@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('data_akademik', function (Blueprint $table) {
             $table->id('id_akademik');
             $table->foreignId('id_siswa')->constrained('siswa', 'id_siswa')->onDelete('cascade');
-            $table->string('mapel_semester', 50);
-            $table->string('mata_pelajaran');
-            $table->decimal('pengetahuan', 5, 2);
-            $table->decimal('keterampilan', 5, 2);
-            $table->decimal('rata_rata_nilai', 5, 2);
+            $table->string('mapel_semester', 20);
+            $table->string('mata_pelajaran', 50);
+            $table->decimal('pengetahuan', 5, 2)->default(0);
+            $table->decimal('keterampilan', 5, 2)->default(0);
+            $table->decimal('rata_rata_nilai', 5, 2)->default(0);
             $table->timestamps();
         });
     }

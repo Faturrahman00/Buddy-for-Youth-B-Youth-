@@ -37,7 +37,6 @@
   <div class="profil-header-left">
     <div class="profil-avatar-wrap">
       <div class="profil-avatar" id="headerAvatarDisplay">{{ $initials }}</div>
-      <span class="profil-avatar-status" title="Akun Aktif"></span>
     </div>
     <div class="profil-header-info">
       <h3 class="profil-header-name" id="headerNamaDisplay">{{ $admin->nama ?? 'Super Admin B-Youth' }}</h3>
@@ -76,14 +75,14 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Nama Lengkap</label>
         <div class="profil-field-value" id="displayNama">{{ $admin->nama ?? '-' }}</div>
-        <input type="text" name="nama" class="profil-field-input" id="inputNama" value="{{ $admin->nama ?? '' }}" required style="display:none;">
+        <input type="text" name="nama" class="profil-field-input" id="inputNama" value="{{ $admin->nama ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <!-- Email -->
       <div class="profil-field-group">
         <label class="profil-field-label">Email</label>
         <div class="profil-field-value" id="displayEmail">{{ $admin->email ?? '-' }}</div>
-        <input type="email" name="email" class="profil-field-input" id="inputEmail" value="{{ $admin->email ?? '' }}" required style="display:none;">
+        <input type="email" name="email" class="profil-field-input" id="inputEmail" value="{{ $admin->email ?? '' }}" maxlength="100" required style="display:none;">
       </div>
 
       <!-- Role -->
@@ -97,9 +96,9 @@
       <!-- Jenis Kelamin -->
       <div class="profil-field-group">
         <label class="profil-field-label">Jenis Kelamin</label>
-        <div class="profil-field-value" id="displayJK">{{ $admin->jenis_kelamin ?? 'Belum diatur' }}</div>
-        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" style="display:none;">
-          <option value="" {{ empty($admin->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
+        <div class="profil-field-value" id="displayJK">{{ $admin->jenis_kelamin ?? '-' }}</div>
+        <select name="jenis_kelamin" class="profil-field-input" id="inputJK" required style="display:none;">
+          <option value="" disabled {{ empty($admin->jenis_kelamin) ? 'selected' : '' }}>Pilih Jenis Kelamin</option>
           <option value="Laki-laki" {{ (($admin->jenis_kelamin ?? '') === 'Laki-laki') ? 'selected' : '' }}>Laki-laki</option>
           <option value="Perempuan" {{ (($admin->jenis_kelamin ?? '') === 'Perempuan') ? 'selected' : '' }}>Perempuan</option>
         </select>
@@ -110,17 +109,6 @@
         <label class="profil-field-label">Bergabung Sejak</label>
         <div class="profil-field-value">
           <span style="font-weight: 700; color: var(--c-text-heading);">{{ $admin->created_at ? $admin->created_at->translatedFormat('d F Y') : '01 Januari 2026' }}</span>
-        </div>
-      </div>
-
-      <!-- Status Akun -->
-      <div class="profil-field-group">
-        <label class="profil-field-label">Status Akun</label>
-        <div class="profil-field-value">
-          <span class="profil-status-active">
-            <span class="profil-status-dot"></span>
-            {{ $admin->status ?? 'Aktif' }}
-          </span>
         </div>
       </div>
 

@@ -26,7 +26,6 @@ class DatabaseSeeder extends Seeder
                 'nama' => 'Super Admin B-Youth',
                 'kata_sandi' => Hash::make('password'),
                 'jenis_kelamin' => 'Laki-laki',
-                'status' => 'Aktif',
             ]
         );
 
@@ -67,7 +66,7 @@ class DatabaseSeeder extends Seeder
                 'kata_sandi' => Hash::make('password'),
                 'jenis_kelamin' => 'Laki-laki',
                 'sekolah' => 'SMA Negeri 1 Malang',
-                'kelas' => 'XII',
+                'kelas' => 'Kelas 12',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
                 'no_telepon' => 85712345678,
@@ -81,7 +80,7 @@ class DatabaseSeeder extends Seeder
                 'kata_sandi' => Hash::make('password'),
                 'jenis_kelamin' => 'Perempuan',
                 'sekolah' => 'SMA Negeri 3 Surabaya',
-                'kelas' => 'XII',
+                'kelas' => 'Kelas 12',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
                 'no_telepon' => 85812345678,
@@ -95,7 +94,7 @@ class DatabaseSeeder extends Seeder
                 'kata_sandi' => Hash::make('password'),
                 'jenis_kelamin' => 'Laki-laki',
                 'sekolah' => 'SMK Negeri 2 Bandung',
-                'kelas' => 'XII',
+                'kelas' => 'Kelas 12',
                 'semester' => 'Semester 5',
                 'status' => 'Aktif',
                 'no_telepon' => 85912345678,
@@ -167,12 +166,11 @@ class DatabaseSeeder extends Seeder
         $asesmen1 = SoalAsesmen::firstOrCreate(
             [
                 'id_siswa' => $siswa1->id_siswa,
-                'status' => 'selesai',
+                'tipe_riasec' => 'I–R–C',
             ],
             [
                 'tanggal' => now()->subDays(1),
                 'pertanyaan' => 'Profil asesmen Holland RIASEC menunjukkan dominasi pada tipe Investigative (I), Realistic (R), dan Conventional (C) (I–R–C). Karakteristik utama berfokus pada berpikir analitis, pemecahan masalah sistematis, dan implementasi teknologi konkret.',
-                'tipe_riasec' => 'I–R–C',
             ]
         );
 
@@ -226,12 +224,11 @@ class DatabaseSeeder extends Seeder
         $asesmen2 = SoalAsesmen::firstOrCreate(
             [
                 'id_siswa' => $siswa2->id_siswa,
-                'status' => 'selesai',
+                'tipe_riasec' => 'S–E–A',
             ],
             [
                 'tanggal' => now()->subDays(2),
                 'pertanyaan' => 'Profil asesmen Holland RIASEC menunjukkan dominasi pada tipe Social (S), Enterprising (E), dan Artistic (A) (S–E–A). Karakteristik utama berfokus pada komunikasi persuasif, kepedulian sosial, serta kemampuan membangun relasi antarpribadi yang kuat.',
-                'tipe_riasec' => 'S–E–A',
             ]
         );
 

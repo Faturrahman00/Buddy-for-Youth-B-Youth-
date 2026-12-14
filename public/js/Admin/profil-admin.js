@@ -77,8 +77,8 @@
       const email = document.getElementById('inputEmail') ? document.getElementById('inputEmail').value.trim() : '';
       const jenisKelamin = document.getElementById('inputJK') ? document.getElementById('inputJK').value : '';
 
-      if (!nama || !email) {
-        alert('Nama dan Email wajib diisi.');
+      if (!nama || !email || !jenisKelamin) {
+        alert('Nama, Email, dan Jenis Kelamin wajib diisi.');
         return;
       }
 
@@ -137,7 +137,7 @@
         // Update display text values
         if (document.getElementById('displayNama')) document.getElementById('displayNama').textContent = res.data.nama;
         if (document.getElementById('displayEmail')) document.getElementById('displayEmail').textContent = res.data.email;
-        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || 'Belum diatur';
+        if (document.getElementById('displayJK')) document.getElementById('displayJK').textContent = res.data.jenis_kelamin || '-';
 
         // Update header card
         if (document.getElementById('headerNamaDisplay')) document.getElementById('headerNamaDisplay').textContent = res.data.nama;

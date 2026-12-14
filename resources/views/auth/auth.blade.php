@@ -343,6 +343,7 @@
                 id="regName" 
                 name="name" 
                 value="{{ old('name') }}"
+                maxlength="100"
                 class="modern-input @error('name') is-invalid @enderror" 
                 placeholder="Masukkan Nama Anda" 
                 autocomplete="name"
@@ -371,6 +372,7 @@
                 id="regEmail" 
                 name="email" 
                 value="{{ old('email') }}"
+                maxlength="100"
                 class="modern-input @error('email') is-invalid @enderror" 
                 placeholder="Masukkan Email Anda" 
                 autocomplete="email"
@@ -453,6 +455,7 @@
                 id="regSekolah" 
                 name="asal_sekolah" 
                 value="{{ old('asal_sekolah') }}"
+                maxlength="100"
                 class="modern-input @error('asal_sekolah') is-invalid @enderror" 
                 placeholder="SMA / SMK / MA" 
               >

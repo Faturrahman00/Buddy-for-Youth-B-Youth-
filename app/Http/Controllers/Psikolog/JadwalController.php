@@ -61,7 +61,7 @@ class JadwalController extends Controller
             'tanggal_konsultasi' => ['required', 'date', 'after_or_equal:' . $today],
             'waktu_mulai' => ['required'],
             'waktu_selesai' => ['required', 'after:waktu_mulai'],
-            'link_zoom' => ['nullable', 'url'],
+            'link_zoom' => ['nullable', 'url', 'max:255'],
         ], [
             'tanggal_konsultasi.required' => 'Tanggal konsultasi wajib diisi.',
             'tanggal_konsultasi.after_or_equal' => 'Tidak dapat menambahkan jadwal pada hari yang sudah lewat.',
@@ -69,6 +69,7 @@ class JadwalController extends Controller
             'waktu_selesai.required' => 'Waktu selesai wajib diisi.',
             'waktu_selesai.after' => 'Waktu selesai harus lebih akhir dari waktu mulai.',
             'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid.',
+            'link_zoom.max' => 'Tautan Zoom maksimal 255 karakter.',
         ]);
 
         // Cek jika tanggal konsultasi adalah hari ini, jam mulai tidak boleh sudah lewat
@@ -117,7 +118,7 @@ class JadwalController extends Controller
             ->firstOrFail();
 
         $rules = [
-            'link_zoom' => 'nullable|url',
+            'link_zoom' => 'nullable|url|max:255',
         ];
 
         // Jika slot masih berstatus tersedia (belum dibooking), tanggal dan waktu bisa disunting
@@ -129,6 +130,7 @@ class JadwalController extends Controller
 
         $validated = $request->validate($rules, [
             'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid (contoh: https://zoom.us/j/...).',
+            'link_zoom.max' => 'Tautan Zoom maksimal 255 karakter.',
             'tanggal_konsultasi.required' => 'Tanggal konsultasi wajib diisi.',
             'tanggal_konsultasi.after_or_equal' => 'Tanggal konsultasi tidak boleh di hari yang sudah lewat.',
             'waktu_mulai.required' => 'Waktu mulai wajib diisi.',
@@ -188,12 +190,13 @@ class JadwalController extends Controller
 
         // Jika belum ada tautan Zoom sama sekali, psikolog WAJIB memasukkan link Zoom dlu sebelum verifikasi
         $rules = [
-            'link_zoom' => $hasExistingZoom ? 'nullable|url' : 'required|url',
+            'link_zoom' => $hasExistingZoom ? 'nullable|url|max:255' : 'required|url|max:255',
         ];
 
         $messages = [
             'link_zoom.required' => 'Tautan Zoom wajib dicantumkan sebelum menyetujui booking karena jadwal belum memiliki tautan Zoom.',
             'link_zoom.url' => 'Format tautan Zoom harus berupa URL valid (contoh: https://zoom.us/j/...).',
+            'link_zoom.max' => 'Tautan Zoom maksimal 255 karakter.',
         ];
 
         $validated = $request->validate($rules, $messages);

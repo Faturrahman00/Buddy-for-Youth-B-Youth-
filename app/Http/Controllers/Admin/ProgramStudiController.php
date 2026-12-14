@@ -34,8 +34,8 @@ class ProgramStudiController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kode_prodi' => 'required|string|max:50|unique:program_studi,kode_prodi',
-            'nama_prodi' => 'required|string|max:255',
+            'kode_prodi' => 'required|string|max:30|unique:program_studi,kode_prodi',
+            'nama_prodi' => 'required|string|max:100',
             'deskripsi' => 'required|string',
             'prospek_karier' => 'nullable|string',
         ]);
@@ -52,8 +52,8 @@ class ProgramStudiController extends Controller
         $prodiId = $prodi->id_prodi ?? $prodi->id;
 
         $validated = $request->validate([
-            'kode_prodi' => ['required', 'string', 'max:50', Rule::unique('program_studi', 'kode_prodi')->ignore($prodiId, 'id_prodi')],
-            'nama_prodi' => 'required|string|max:255',
+            'kode_prodi' => ['required', 'string', 'max:30', Rule::unique('program_studi', 'kode_prodi')->ignore($prodiId, 'id_prodi')],
+            'nama_prodi' => 'required|string|max:100',
             'deskripsi' => 'required|string',
             'prospek_karier' => 'nullable|string',
         ]);

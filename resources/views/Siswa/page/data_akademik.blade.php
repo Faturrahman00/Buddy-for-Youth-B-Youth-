@@ -112,7 +112,7 @@
             </svg>
             <span>Daftar Nilai Rapor Siswa</span>
           </div>
-          <span class="data-count-badge" data-count-for="akademikTableBody">{{ count($sortedRecords) }} Nilai Rapor</span>
+          <span class="data-count-badge" data-count-for="akademikTableBody">{{ $sortedRecords->where('mapel_semester', 'Semester 1')->count() }} Nilai Rapor</span>
         </div>
         <div class="table-toolbar-desc">Setiap semester memiliki 4 mata pelajaran pokok dengan nilai default 0</div>
       </div>
@@ -129,9 +129,9 @@
 
         <!-- Integrated Filter Controls -->
         <div class="filter-controls-group table-filter-group">
-          <select id="filterSemester" class="filter-select table-filter-select" data-filter-key="semester">
-            <option value="all" selected>Semua Semester</option>
-            <option value="Semester 1">Semester 1 (Kelas X Ganjil)</option>
+          <select id="filterSemester" class="filter-select table-filter-select" data-filter-key="semester" autocomplete="off">
+            <option value="all">Semua Semester</option>
+            <option value="Semester 1" selected>Semester 1 (Kelas X Ganjil)</option>
             <option value="Semester 2">Semester 2 (Kelas X Genap)</option>
             <option value="Semester 3">Semester 3 (Kelas XI Ganjil)</option>
             <option value="Semester 4">Semester 4 (Kelas XI Genap)</option>
@@ -176,7 +176,8 @@
                 data-semester="{{ $sem }}" 
                 data-mapel="{{ $mapelKey }}" 
                 data-pengetahuan="{{ $p }}" 
-                data-keterampilan="{{ $k }}">
+                data-keterampilan="{{ $k }}"
+                style="{{ $sem === 'Semester 1' ? '' : 'display: none;' }}">
               <td class="col-no row-number">{{ $no++ }}</td>
               <td class="col-mapel">
                 <div class="row-mapel-name">{{ $meta['alias'] ?? $r->mata_pelajaran }}</div>

@@ -34,8 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const matchesSemester = selectedSem === 'all' || rowSem === selectedSem;
 
       if (matchesQuery && matchesSemester) {
-        row.style.display = '';
         visibleCount++;
+        row.style.display = '';
+        const numCell = row.querySelector('.row-number');
+        if (numCell) numCell.textContent = visibleCount;
       } else {
         row.style.display = 'none';
       }
@@ -289,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (formEl) formEl.reset();
         editingRowElement = null;
         updateAkademikStats();
+        runTableFilter();
 
         if (typeof window.byouthToast === 'function') {
           window.byouthToast({
@@ -357,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (tableBodyAkademik) {
     tableBodyAkademik.querySelectorAll('tr').forEach(attachRowEvents);
     updateAkademikStats();
+    runTableFilter();
   }
 
   // Handle Form Submit Nilai

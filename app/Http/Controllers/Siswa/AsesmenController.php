@@ -37,8 +37,8 @@ class AsesmenController extends Controller
         $user = $this->currentSiswa();
         $siswaId = $user->id_siswa ?? $user->id;
 
-        // Ambil 42 bank soal asesmen aktif
-        $soals = SoalAsesmen::where('status', 'aktif')
+        // Ambil bank soal asesmen
+        $soals = SoalAsesmen::bankSoal()
             ->orderBy('id_asesmen')
             ->get();
 
@@ -66,20 +66,20 @@ class AsesmenController extends Controller
         $targetAsesmen = null;
         if ($request->filled('id')) {
             $targetAsesmen = SoalAsesmen::where('id_siswa', $siswaId)
-                ->where('status', 'selesai')
+                ->selesaiSiswa()
                 ->where('id_asesmen', $request->query('id'))
                 ->with(['rekomendasi.programStudi'])
                 ->first();
         }
 
         $latestAsesmen = $targetAsesmen ?? SoalAsesmen::where('id_siswa', $siswaId)
-            ->where('status', 'selesai')
+            ->selesaiSiswa()
             ->with(['rekomendasi.programStudi'])
             ->latest('tanggal')
             ->first();
 
         $draftRecord = SoalAsesmen::where('id_siswa', $siswaId)
-            ->where('status', 'draft')
+            ->draftSiswa()
             ->latest('updated_at')
             ->first();
         $draftAsesmen = SoalAsesmen::parseDraftPayload($draftRecord);
@@ -133,17 +133,22 @@ class AsesmenController extends Controller
             'last_saved_at' => now()->toIso8601String(),
         ];
 
-        $draft = SoalAsesmen::updateOrCreate(
-            [
-                'id_siswa' => $siswaId,
-                'status' => 'draft',
-            ],
-            [
-                'tanggal' => now(),
-                'pertanyaan' => json_encode($payload, JSON_UNESCAPED_UNICODE),
-                'tipe_riasec' => 'DRAFT ('.$totalTerjawab.'/42)',
-            ]
-        );
+        $draft = SoalAsesmen::where('id_siswa', $siswaId)
+            ->draftSiswa()
+            ->latest('updated_at')
+            ->first();
+
+        $draftData = [
+            'tanggal' => now(),
+            'pertanyaan' => json_encode($payload, JSON_UNESCAPED_UNICODE),
+            'tipe_riasec' => 'DRAFT ('.$totalTerjawab.'/42)',
+        ];
+
+        if ($draft) {
+            $draft->update($draftData);
+        } else {
+            $draft = SoalAsesmen::create(array_merge(['id_siswa' => $siswaId], $draftData));
+        }
 
         return response()->json([
             'success' => true,
@@ -161,7 +166,7 @@ class AsesmenController extends Controller
         $siswaId = $user->id_siswa ?? $user->id;
 
         SoalAsesmen::where('id_siswa', $siswaId)
-            ->where('status', 'draft')
+            ->draftSiswa()
             ->delete();
 
         return response()->json([
@@ -241,7 +246,6 @@ class AsesmenController extends Controller
             $asesmen = SoalAsesmen::create([
                 'id_siswa' => $siswaId,
                 'tanggal' => now(),
-                'status' => 'selesai',
                 'pertanyaan' => $ringkasanProfilAsesmen,
                 'tipe_riasec' => $riasecResult['holland_code'],
             ]);
@@ -272,7 +276,7 @@ class AsesmenController extends Controller
 
             // Hapus draft asesmen siswa setelah berhasil diselesaikan
             SoalAsesmen::where('id_siswa', $siswaId)
-                ->where('status', 'draft')
+                ->draftSiswa()
                 ->delete();
 
             DB::commit();
@@ -314,7 +318,7 @@ class AsesmenController extends Controller
             ->paginate(8);
 
         $totalSesi = SoalAsesmen::where('id_siswa', $siswaId)->count();
-        $totalSelesai = SoalAsesmen::where('id_siswa', $siswaId)->where('status', 'selesai')->count();
+        $totalSelesai = SoalAsesmen::where('id_siswa', $siswaId)->selesaiSiswa()->count();
 
         // Cari rekomendasi prodi yang paling sering muncul
         $mostFrequentProdi = 'Belum Ada';

@@ -143,11 +143,10 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::delete('/prodi/{prodi}',   [AdminProgramStudiController::class, 'destroy'])->name('prodi.destroy');
 
     // CRUD Asesmen & Soal
-    Route::get('/asesmen',                    [AdminAsesmenController::class, 'index'])->name('asesmen');
-    Route::post('/asesmen',                   [AdminAsesmenController::class, 'store'])->name('asesmen.store');
-    Route::put('/asesmen/{soal}',             [AdminAsesmenController::class, 'update'])->name('asesmen.update');
-    Route::delete('/asesmen/{soal}',          [AdminAsesmenController::class, 'destroy'])->name('asesmen.destroy');
-    Route::delete('/asesmen-siswa/{asesmen}', [AdminAsesmenController::class, 'destroyAsesmenSiswa'])->name('asesmen.destroy_siswa');
+    Route::get('/asesmen',           [AdminAsesmenController::class, 'index'])->name('asesmen');
+    Route::post('/asesmen',          [AdminAsesmenController::class, 'store'])->name('asesmen.store');
+    Route::put('/asesmen/{soal}',    [AdminAsesmenController::class, 'update'])->name('asesmen.update');
+    Route::delete('/asesmen/{soal}', [AdminAsesmenController::class, 'destroy'])->name('asesmen.destroy');
 
     // Profil Admin
     Route::get('/profil', [AdminProfilController::class, 'index'])->name('profil');

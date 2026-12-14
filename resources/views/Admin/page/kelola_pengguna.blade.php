@@ -135,12 +135,21 @@
             @csrf
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Nama Lengkap</label>
-                <input type="text" name="name" required placeholder="Contoh: Dimas Wicaksono" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="text" name="name" maxlength="100" required placeholder="Contoh: Dimas Wicaksono" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Email</label>
-                <input type="email" name="email" required placeholder="Contoh: dimas@byouth.id" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="email" name="email" maxlength="100" required placeholder="Contoh: dimas@byouth.id" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Jenis Kelamin</label>
+                <select name="jenis_kelamin" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
@@ -170,9 +179,19 @@
                 <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" title="Masukkan 8 hingga 15 digit angka saja" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
+            <div id="fieldKelasTambah" style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Kelas (Khusus Siswa)</label>
+                <select name="kelas" id="tambahKelas" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="" disabled selected>Pilih Kelas</option>
+                    <option value="Kelas 10">Kelas 10</option>
+                    <option value="Kelas 11">Kelas 11</option>
+                    <option value="Kelas 12">Kelas 12</option>
+                </select>
+            </div>
+
             <div id="fieldSpesialisasiTambah" style="display: none; margin-bottom: 20px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Spesialisasi (Khusus Psikolog)</label>
-                <input type="text" name="spesialisasi" placeholder="Contoh: Konseling Minat Bakat Remaja" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="text" name="spesialisasi" maxlength="150" placeholder="Contoh: Konseling Minat Bakat Remaja" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
@@ -196,12 +215,20 @@
             @method('PUT')
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Nama Lengkap</label>
-                <input type="text" name="name" id="editName" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="text" name="name" id="editName" maxlength="100" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Email</label>
-                <input type="email" name="email" id="editEmail" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="email" name="email" id="editEmail" maxlength="100" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Jenis Kelamin</label>
+                <select name="jenis_kelamin" id="editJenisKelamin" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
@@ -231,9 +258,18 @@
                 <input type="tel" name="no_telepon" id="editNoTelepon" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" title="Masukkan 8 hingga 15 digit angka saja" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
+            <div id="fieldKelasEdit" style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Kelas (Khusus Siswa)</label>
+                <select name="kelas" id="editKelas" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fff;">
+                    <option value="Kelas 10">Kelas 10</option>
+                    <option value="Kelas 11">Kelas 11</option>
+                    <option value="Kelas 12">Kelas 12</option>
+                </select>
+            </div>
+
             <div id="fieldSpesialisasiEdit" style="display: none; margin-bottom: 20px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; color: var(--c-text-heading); margin-bottom: 6px;">Spesialisasi (Khusus Psikolog)</label>
-                <input type="text" name="spesialisasi" id="editSpesialisasi" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
+                <input type="text" name="spesialisasi" id="editSpesialisasi" maxlength="150" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); font-size: 14px; outline: none;">
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
@@ -254,8 +290,12 @@ function closeModalTambahPengguna() {
     modal.style.display = 'none';
 }
 function toggleSpesialisasiTambah(val) {
-    const el = document.getElementById('fieldSpesialisasiTambah');
-    el.style.display = (val === 'psikolog') ? 'block' : 'none';
+    const elSpes = document.getElementById('fieldSpesialisasiTambah');
+    const elKelas = document.getElementById('fieldKelasTambah');
+    const selKelas = document.getElementById('tambahKelas');
+    if (elSpes) elSpes.style.display = (val === 'psikolog') ? 'block' : 'none';
+    if (elKelas) elKelas.style.display = (val === 'siswa') ? 'block' : 'none';
+    if (selKelas) selKelas.required = (val === 'siswa');
 }
 
 function openModalEditPengguna(user) {
@@ -265,7 +305,9 @@ function openModalEditPengguna(user) {
 
     document.getElementById('editName').value = user.name || '';
     document.getElementById('editEmail').value = user.email || '';
+    document.getElementById('editJenisKelamin').value = (user.jenis_kelamin === 'Laki-laki' || user.jenis_kelamin === 'Perempuan') ? user.jenis_kelamin : 'Laki-laki';
     document.getElementById('editRole').value = user.role || 'siswa';
+    document.getElementById('editKelas').value = ['Kelas 10', 'Kelas 11', 'Kelas 12'].includes(user.kelas) ? user.kelas : 'Kelas 12';
     document.getElementById('editStatus').value = user.status || 'Aktif';
     document.getElementById('editNoTelepon').value = user.no_telepon || '';
     document.getElementById('editSpesialisasi').value = user.spesialisasi || '';
@@ -278,8 +320,12 @@ function closeModalEditPengguna() {
     modal.style.display = 'none';
 }
 function toggleSpesialisasiEdit(val) {
-    const el = document.getElementById('fieldSpesialisasiEdit');
-    el.style.display = (val === 'psikolog') ? 'block' : 'none';
+    const elSpes = document.getElementById('fieldSpesialisasiEdit');
+    const elKelas = document.getElementById('fieldKelasEdit');
+    const selKelas = document.getElementById('editKelas');
+    if (elSpes) elSpes.style.display = (val === 'psikolog') ? 'block' : 'none';
+    if (elKelas) elKelas.style.display = (val === 'siswa') ? 'block' : 'none';
+    if (selKelas) selKelas.required = (val === 'siswa');
 }
 </script>
 @endsection

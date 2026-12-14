@@ -18,7 +18,6 @@ class Admin extends Authenticatable
         'email',
         'kata_sandi',
         'jenis_kelamin',
-        'status', // tambahan: tidak ada di ERD
     ];
 
     protected $hidden = [

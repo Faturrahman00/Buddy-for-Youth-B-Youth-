@@ -38,12 +38,12 @@ class DashboardController extends Controller
 
         // 2. Status Asesmen & Rekomendasi
         $asesmen = SoalAsesmen::where('id_siswa', $siswaId)
-            ->where('status', 'selesai')
+            ->selesaiSiswa()
             ->latest('tanggal')
             ->first();
 
         $draftRecord = SoalAsesmen::where('id_siswa', $siswaId)
-            ->where('status', 'draft')
+            ->draftSiswa()
             ->latest('updated_at')
             ->first();
         $draftAsesmen = SoalAsesmen::parseDraftPayload($draftRecord);

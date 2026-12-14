@@ -19,7 +19,6 @@ class SoalAsesmen extends Model
         'id_asesmen',
         'id_siswa',
         'tanggal',
-        'status',
         'pertanyaan',
         'tipe_riasec',
     ];
@@ -81,9 +80,42 @@ class SoalAsesmen extends Model
         ];
     }
 
+    public function getStatusAttribute(): string
+    {
+        if (is_null($this->id_siswa)) {
+            return 'aktif';
+        }
+
+        if (str_starts_with(strtoupper((string) ($this->tipe_riasec ?? '')), 'DRAFT')) {
+            return 'draft';
+        }
+
+        return 'selesai';
+    }
+
+    public function scopeBankSoal($query)
+    {
+        return $query->whereNull('id_siswa');
+    }
+
+    public function scopeDraftSiswa($query)
+    {
+        return $query->whereNotNull('id_siswa')
+            ->where('tipe_riasec', 'like', 'DRAFT%');
+    }
+
+    public function scopeSelesaiSiswa($query)
+    {
+        return $query->whereNotNull('id_siswa')
+            ->where(function ($q) {
+                $q->whereNull('tipe_riasec')
+                    ->orWhere('tipe_riasec', 'not like', 'DRAFT%');
+            });
+    }
+
     public function getIsAktifAttribute(): bool
     {
-        return strtolower($this->status ?? 'aktif') === 'aktif';
+        return $this->status === 'aktif';
     }
 
     public function getHollandCodeAttribute(): ?string

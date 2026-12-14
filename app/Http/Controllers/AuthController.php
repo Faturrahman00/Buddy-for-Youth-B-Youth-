@@ -57,10 +57,6 @@ class AuthController extends Controller
         // 1. Cek Admin
         $admin = Admin::where('email', $email)->first();
         if ($admin && Hash::check($password, $admin->kata_sandi)) {
-            if ($admin->status === 'Nonaktif') {
-                return back()->withInput($request->only('email'))
-                    ->withErrors(['email' => 'Akun Admin Anda dinonaktifkan. Silakan hubungi pengelola sistem.']);
-            }
             Auth::guard('admin')->login($admin, $remember);
             Auth::shouldUse('admin');
             $request->session()->regenerate();
@@ -122,25 +118,25 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:siswa,email|unique:admin,email|unique:psikolog,email',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:siswa,email|unique:admin,email|unique:psikolog,email',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'asal_sekolah' => 'required|string|max:255',
-            'kelas' => 'required|string|in:10,11,12',
+            'asal_sekolah' => 'required|string|max:100',
+            'kelas' => 'required|string|in:10,11,12,Kelas 10,Kelas 11,Kelas 12',
             'password' => 'required|string|min:8|confirmed',
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.string' => 'Nama lengkap harus berupa teks.',
-            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'name.max' => 'Nama lengkap maksimal 100 karakter.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 255 karakter.',
+            'email.max' => 'Email maksimal 100 karakter.',
             'email.unique' => 'Email sudah terdaftar.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'jenis_kelamin.in' => 'Jenis kelamin yang dipilih tidak valid.',
             'asal_sekolah.required' => 'Asal sekolah wajib diisi.',
             'asal_sekolah.string' => 'Asal sekolah harus berupa teks.',
-            'asal_sekolah.max' => 'Asal sekolah maksimal 255 karakter.',
+            'asal_sekolah.max' => 'Asal sekolah maksimal 100 karakter.',
             'kelas.required' => 'Kelas wajib dipilih.',
             'kelas.in' => 'Kelas yang dipilih tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
@@ -149,13 +145,17 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        $kelasNormalized = str_starts_with($validated['kelas'], 'Kelas ')
+            ? $validated['kelas']
+            : 'Kelas ' . $validated['kelas'];
+
         $siswa = Siswa::create([
             'nama' => $validated['name'],
             'email' => $validated['email'],
             'kata_sandi' => Hash::make($validated['password']),
             'jenis_kelamin' => $validated['jenis_kelamin'],
             'sekolah' => $validated['asal_sekolah'],
-            'kelas' => 'Kelas ' . $validated['kelas'],
+            'kelas' => $kelasNormalized,
             'semester' => 'Semester 5',
             'status' => 'Aktif',
         ]);
