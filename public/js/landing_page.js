@@ -2,9 +2,13 @@
        NAVBAR — Scroll effect
        ================================================================ */
     const navbar = document.getElementById('lpNavbar');
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 50);
-    }, { passive: true });
+    function updateNavbarScroll() {
+      if (navbar) {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+      }
+    }
+    updateNavbarScroll();
+    window.addEventListener('scroll', updateNavbarScroll, { passive: true });
 
     /* ================================================================
        HERO — Auto-slideshow with progress bar

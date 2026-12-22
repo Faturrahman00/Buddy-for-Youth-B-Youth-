@@ -2133,9 +2133,67 @@
   color: var(--c-text-body, #3E5469);
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin: 0;
   font-weight: 500;
+}
+
+.welcome-spec-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.welcome-sip-chip {
+  font-weight: 600;
+  color: var(--c-text-body, #3E5469);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .welcome-banner {
+    padding: 18px 18px 18px 20px;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+  }
+  .welcome-lead {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .welcome-name {
+    font-size: 20px;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .welcome-school {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .welcome-spec-item {
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+  .welcome-spec-item svg {
+    margin-top: 2px;
+  }
+  .welcome-sep {
+    display: none;
+  }
+  .welcome-sip-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #EAF2F8;
+    border: 1px solid #C7DDEE;
+    color: var(--c-primary, #30618C);
+  }
 }
 
 .school-tag {
