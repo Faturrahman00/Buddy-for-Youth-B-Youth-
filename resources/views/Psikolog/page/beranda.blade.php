@@ -24,13 +24,16 @@
     <h2 class="welcome-name">
       {{ $namaPsikolog }}
     </h2>
-    <p class="welcome-school">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--c-primary);">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-      </svg>
-      <span class="school-tag">{{ $spesialisasi }}</span> &bull; 
-      <span>SIP: {{ $noSip }}</span>
-    </p>
+    <div class="welcome-school">
+      <div class="welcome-spec-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--c-primary); flex-shrink: 0;">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span class="school-tag">{{ $spesialisasi }}</span>
+      </div>
+      <span class="welcome-sep" aria-hidden="true">&bull;</span>
+      <span class="welcome-sip-chip">SIP: {{ $noSip }}</span>
+    </div>
   </div>
 </section>
 
@@ -385,11 +388,7 @@
       </div>
 
       <!-- Quick Actions Grid -->
-      <div class="quick-tools-grid" style="margin-top: 20px;">
-        <a href="{{ route('psikolog.jadwal') }}" class="quick-tool-btn" style="text-decoration:none;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>Buka Slot Baru</span>
-        </a>
+      <div class="quick-tools-grid" style="margin-top: 20px; grid-template-columns: 1fr;">
         <a href="{{ route('psikolog.riwayat') }}" class="quick-tool-btn" style="text-decoration:none;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
           <span>Rekap Riwayat</span>

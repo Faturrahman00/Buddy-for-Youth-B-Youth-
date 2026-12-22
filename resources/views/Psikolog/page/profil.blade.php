@@ -18,7 +18,6 @@
   <div class="profil-header-left">
     <div class="profil-avatar-wrap">
       <div class="profil-avatar">{{ $initials }}</div>
-      <span class="profil-avatar-status" title="Akun Aktif & Terverifikasi"></span>
     </div>
     <div class="profil-header-info">
       <h3 class="profil-header-name" id="headerNamaDisplay">{{ $psikolog->nama ?? '-' }}</h3>
@@ -30,10 +29,6 @@
             SIP: {{ $psikolog->no_sip }}
           </span>
         @endif
-        <span class="profil-status-active" style="color:#A6F4C5; font-size:12px; font-weight:700;">
-          <span class="profil-status-dot" style="background:#A6F4C5;"></span>
-          Aktif
-        </span>
       </div>
     </div>
   </div>
@@ -125,17 +120,6 @@
       <div class="profil-field-group">
         <label class="profil-field-label">Bergabung Sejak</label>
         <div class="profil-field-value">{{ $psikolog->created_at ? $psikolog->created_at->translatedFormat('d F Y') : '-' }}</div>
-      </div>
-
-      <!-- Status Akun -->
-      <div class="profil-field-group">
-        <label class="profil-field-label">Status Praktik</label>
-        <div class="profil-field-value">
-          <span class="profil-status-active">
-            <span class="profil-status-dot"></span>
-            {{ $psikolog->status ?? 'Aktif' }}
-          </span>
-        </div>
       </div>
 
       <!-- Fokus Keahlian & Spesialisasi (Full Width) -->

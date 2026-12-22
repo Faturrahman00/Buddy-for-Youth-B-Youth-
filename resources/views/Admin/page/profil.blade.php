@@ -19,19 +19,6 @@
   <link rel="stylesheet" href="{{ asset('css/Admin/profil-admin.css') }}">
 @endpush
 
-<div class="page-top-action-bar">
-  <div class="page-title-wrap">
-    <h2>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-        <circle cx="12" cy="7" r="4"></circle>
-      </svg>
-      Profil
-    </h2>
-    <p>Data identitas dan informasi akun admin kamu di B-Youth.</p>
-  </div>
-</div>
-
 {{-- ── PROFILE HEADER CARD ── --}}
 <div class="profil-header-card">
   <div class="profil-header-left">

@@ -85,75 +85,243 @@
     </div>
 </div>
 
-<div class="dashboard-lower-grid" style="grid-template-columns: 2fr 1fr;">
-    <!-- Aktivitas Asesmen & Konsultasi (Grafik placeholder) -->
-    <div class="steps-card-container" style="display:flex; flex-direction: column; justify-content: space-between;">
-        <div class="section-title-wrap" style="margin-bottom: 12px; border-bottom: 1px solid var(--c-border); padding-bottom: 12px;">
-            <h2 class="section-title" style="font-size: 16px; text-transform: uppercase;">Aktivitas Asesmen & Konsultasi</h2>
-            <span style="font-size: 13px; color: var(--c-text-muted);">Grafik Bulanan</span>
+<div class="dashboard-lower-grid admin-beranda-lower">
+    <!-- Jumlah Akun Ditambahkan (Data Real Database) -->
+    <div class="steps-card-container admin-chart-card">
+        <div class="section-title-wrap" style="margin-bottom: 12px; border-bottom: 1px solid var(--c-border); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div>
+                <h2 class="section-title" style="font-size: 16px; text-transform: uppercase; margin: 0;">Jumlah Akun Ditambahkan</h2>
+                <span style="font-size: 12.5px; color: var(--c-text-muted);">Penambahan akun Siswa &amp; Psikolog dalam 6 bulan terakhir</span>
+            </div>
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--c-primary); background: #EAF2F8; border: 1px solid #B9D0E4; padding: 4px 10px; border-radius: 999px;">
+                {{ $totalAkunDitambahkanPeriode ?? 0 }} Akun Ditambahkan
+            </span>
         </div>
-        <div style="flex:1; width: 100%; min-height: 300px; position: relative;">
-            <div id="chart-asesmen"></div>
+        <div id="chartWrapperAkun" style="flex: 1; width: 100%; min-height: 300px; position: relative; overflow: hidden;">
+            <div id="chart-akun-ditambahkan" style="position: absolute; inset: 0; width: 100%; height: 100%;"></div>
         </div>
     </div>
 
     <!-- Right Column: Pintasan Navigasi -->
-    <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div class="steps-card-container">
-            <div class="section-title-wrap" style="margin-bottom: 16px; border-bottom: 1px solid var(--c-border); padding-bottom: 12px;">
-                <h2 class="section-title" style="font-size: 16px; text-transform: uppercase;">Pintasan Navigasi</h2>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <a href="{{ route('admin.pengguna') }}" style="display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); font-weight: bold; color: var(--c-text-heading); align-items: center; text-decoration: none;">
-                    <span>— KELOLA AKUN PENGGUNA</span>
-                    <span style="font-size: 13px; color: var(--c-text-muted);">{{ $totalPengguna ?? 0 }} AKUN</span>
-                </a>
-                <a href="{{ route('admin.prodi') }}" style="display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); font-weight: bold; color: var(--c-text-heading); align-items: center; text-decoration: none;">
-                    <span>— KELOLA PROGRAM STUDI</span>
-                    <span style="font-size: 13px; color: var(--c-text-muted);">{{ $totalProdi ?? 0 }} PRODI</span>
-                </a>
-                <a href="{{ route('admin.asesmen') }}" style="display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); font-weight: bold; color: var(--c-text-heading); align-items: center; text-decoration: none;">
-                    <span>— KELOLA SOAL ASESMEN</span>
-                    <span style="font-size: 13px; color: var(--c-text-muted);">{{ $totalSoal ?? 0 }} SOAL</span>
-                </a>
+    <div class="steps-card-container admin-shortcut-card">
+        <div class="section-title-wrap" style="margin-bottom: 16px; border-bottom: 1px solid var(--c-border); padding-bottom: 12px;">
+            <div>
+                <h2 class="section-title" style="font-size: 16px; text-transform: uppercase; margin: 0;">Pintasan Navigasi</h2>
+                <span style="font-size: 12.5px; color: var(--c-text-muted);">Akses cepat manajemen data utama</span>
             </div>
         </div>
-
+        <div class="admin-shortcut-list">
+            <a href="{{ route('admin.pengguna') }}" class="admin-shortcut-link">
+                <div>
+                    <div class="admin-shortcut-title">— KELOLA AKUN PENGGUNA</div>
+                    <div class="admin-shortcut-sub">Tambah, edit, atau nonaktifkan akun siswa &amp; psikolog</div>
+                </div>
+                <span class="admin-shortcut-badge">{{ $totalPengguna ?? 0 }} AKUN</span>
+            </a>
+            <a href="{{ route('admin.prodi') }}" class="admin-shortcut-link">
+                <div>
+                    <div class="admin-shortcut-title">— KELOLA PROGRAM STUDI</div>
+                    <div class="admin-shortcut-sub">Kelola daftar prodi dan prospek karier</div>
+                </div>
+                <span class="admin-shortcut-badge">{{ $totalProdi ?? 0 }} PRODI</span>
+            </a>
+            <a href="{{ route('admin.asesmen') }}" class="admin-shortcut-link">
+                <div>
+                    <div class="admin-shortcut-title">— KELOLA SOAL ASESMEN</div>
+                    <div class="admin-shortcut-sub">Kelola instrumen soal minat bakat RIASEC</div>
+                </div>
+                <span class="admin-shortcut-badge">{{ $totalSoal ?? 0 }} SOAL</span>
+            </a>
+        </div>
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .summary-grid[style*="margin-bottom: 24px"] {
+        margin-bottom: 0 !important;
+    }
+    .admin-beranda-lower {
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: minmax(380px, 1fr);
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
+    }
+    .admin-chart-card,
+    .admin-shortcut-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+    }
+    .admin-shortcut-list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .admin-shortcut-link {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--c-border);
+        border-radius: var(--radius-sm);
+        background: #FAFCFE;
+        color: var(--c-text-heading);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .admin-shortcut-link:hover {
+        border-color: var(--c-primary);
+        background: #F1F6FA;
+    }
+    .admin-shortcut-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--c-text-heading);
+        margin-bottom: 4px;
+    }
+    .admin-shortcut-sub {
+        font-size: 12px;
+        color: var(--c-text-muted);
+        font-weight: 500;
+        line-height: 1.4;
+    }
+    .admin-shortcut-badge {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--c-primary);
+        background: #EAF2F8;
+        border: 1px solid #B9D0E4;
+        padding: 4px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    @media (max-width: 1200px) {
+        .admin-beranda-lower {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto;
+            flex: none;
+        }
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
+        const labels = @json($chartLabels ?? []);
+        const siswaData = @json($chartSiswaSeries ?? []);
+        const psikologData = @json($chartPsikologSeries ?? []);
+        const monthlyTotals = labels.map((_, idx) => (siswaData[idx] || 0) + (psikologData[idx] || 0));
+        const maxTotal = Math.max(0, ...monthlyTotals);
+        const yAxisMax = Math.max(5, Math.ceil(maxTotal * 1.2));
+        const chartWrapper = document.getElementById('chartWrapperAkun');
+        const getChartHeight = () => chartWrapper ? Math.max(300, chartWrapper.clientHeight - 4) : 320;
+        let currentChartHeight = getChartHeight();
+
         var options = {
             series: [{
-                name: 'Asesmen Diselesaikan',
-                data: [12, 19, 23, 28, 35, 42, 50]
+                name: 'Akun Siswa',
+                data: siswaData
             }, {
-                name: 'Konsultasi Selesai',
-                data: [5, 8, 12, 15, 20, 24, 30]
+                name: 'Akun Psikolog',
+                data: psikologData
             }],
             chart: {
-                height: 300,
-                type: 'area',
+                height: currentChartHeight,
+                type: 'bar',
+                stacked: true,
                 fontFamily: 'Plus Jakarta Sans, sans-serif',
                 toolbar: { show: false }
             },
+            plotOptions: {
+                bar: {
+                    horizontal: false,
+                    columnWidth: '46%',
+                    borderRadius: 6,
+                    borderRadiusApplication: 'end',
+                    dataLabels: {
+                        total: {
+                            enabled: true,
+                            formatter: function(val) {
+                                return Number(val) > 0 ? val : '';
+                            },
+                            style: {
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                color: '#1E293B'
+                            }
+                        }
+                    }
+                }
+            },
             colors: ['#30618C', '#F2B705'],
-            dataLabels: { enabled: false },
-            stroke: { curve: 'smooth', width: 2 },
+            dataLabels: {
+                enabled: true,
+                formatter: function(val) {
+                    return val > 0 ? val : '';
+                },
+                style: {
+                    fontSize: '11px',
+                    fontWeight: 700
+                }
+            },
+            stroke: {
+                show: true,
+                width: 1,
+                colors: ['#FFFFFF']
+            },
             xaxis: {
-                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'],
+                categories: labels
+            },
+            yaxis: {
+                min: 0,
+                max: yAxisMax,
+                tickAmount: yAxisMax <= 8 ? yAxisMax : 5,
+                labels: {
+                    formatter: function(val) {
+                        return Math.round(val);
+                    }
+                }
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'left'
             },
             tooltip: {
-                theme: 'light'
+                theme: 'light',
+                shared: true,
+                intersect: false,
+                y: {
+                    formatter: function(val) {
+                        return val + ' akun';
+                    }
+                }
             }
         };
 
-        var chart = new ApexCharts(document.querySelector("#chart-asesmen"), options);
+        var chart = new ApexCharts(document.querySelector("#chart-akun-ditambahkan"), options);
         chart.render();
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const nextHeight = getChartHeight();
+                if (Math.abs(nextHeight - currentChartHeight) > 4) {
+                    currentChartHeight = nextHeight;
+                    chart.updateOptions({ chart: { height: nextHeight } }, false, false);
+                }
+            }, 120);
+        });
     });
 </script>
 @endpush
