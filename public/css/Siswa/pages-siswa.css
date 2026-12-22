@@ -1284,25 +1284,32 @@
 /* 2-Column Split: Kalender (Left) & Jam (Right) */
 .consultation-booking-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 0;
+  align-items: stretch;
+  width: 100%;
+  flex: 1 1 auto;
 }
 
 .booking-card {
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  border: 1.5px solid var(--c-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 4px 18px rgba(48, 97, 140, 0.06);
   padding: 24px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  height: 100%;
 }
 
 .booking-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-bottom: 20px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--c-border-light);
@@ -1317,90 +1324,268 @@
   gap: 8px;
 }
 
+.booking-card-sub {
+  font-size: 12.5px;
+  color: var(--c-text-muted);
+  font-weight: 600;
+}
+
+.booking-calendar-bottom {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.calendar-legend-row {
+  padding-top: 14px;
+  border-top: 1px dashed var(--c-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--c-text-muted);
+}
+
+.calendar-legend-items {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-today-btn {
+  padding: 5px 12px !important;
+  font-size: 11.5px !important;
+  border-radius: 6px !important;
+  width: auto !important;
+}
+
+.booking-form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.booking-section-label {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--c-text-heading);
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.booking-slots-section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.slots-empty-state {
+  background: #F8FAFC;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 24px 18px;
+  text-align: center;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  width: 100%;
+}
+
+.booking-form-bottom {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.booking-summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.booking-submit-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.banner-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.banner-detail-btn {
+  padding: 10px 16px;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  color: var(--c-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* INTERACTIVE CALENDAR */
+.calendar-shell {
+  background: linear-gradient(180deg, #F8FBFE 0%, #F3F7FC 100%);
+  border: 1.5px solid #E2ECF5;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .calendar-month-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E4EDF6;
 }
 
 .cal-month-name {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   color: var(--c-text-heading);
+  letter-spacing: -0.01em;
 }
 
 .cal-nav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--c-border);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid #D8E4F0;
   background: var(--c-white);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--c-text-body);
+  color: var(--c-text-heading);
+  box-shadow: 0 1px 3px rgba(48, 97, 140, 0.08);
   transition: all var(--transition-fast);
 }
 
 .cal-nav-btn:hover {
-  background: var(--c-primary-subtle);
-  color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-white);
   border-color: var(--c-primary);
+  transform: translateY(-1px);
 }
 
 .calendar-weekdays-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
   text-align: center;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--c-text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .calendar-days-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  justify-items: stretch;
+  align-items: stretch;
+  gap: 8px;
+  flex: 1;
 }
 
 .cal-day-cell {
-  aspect-ratio: 1;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 58px;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  font-size: 13.5px;
-  font-weight: 600;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 700;
   color: var(--c-text-heading);
+  background: #FFFFFF;
+  border: 1.5px solid #E5EEF6;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   cursor: pointer;
   transition: all var(--transition-fast);
-  border: 1px solid transparent;
   position: relative;
 }
 
 .cal-day-cell:hover:not(.disabled):not(.active) {
-  background: var(--c-sky-subtle);
-  border-color: #B9D0E4;
+  background: #EBF4FC;
+  border-color: var(--c-primary-light);
+  color: var(--c-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(48, 97, 140, 0.12);
 }
 
 .cal-day-cell.active {
-  background: var(--c-primary);
+  background: linear-gradient(135deg, #30618C 0%, #214668 100%);
   color: var(--c-white);
+  border-color: transparent;
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(48, 97, 140, 0.3);
+  box-shadow: 0 6px 14px rgba(48, 97, 140, 0.32);
+  transform: translateY(-1px);
+}
+
+.cal-day-cell.has-available-slot:not(.active):not(.disabled) {
+  background: #F0FDF4;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.cal-day-cell.has-pending-zoom-slot:not(.active):not(.disabled) {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
 }
 
 .cal-day-cell.has-available-slot::after {
   content: "";
   position: absolute;
-  bottom: 4px;
-  width: 5px;
-  height: 5px;
+  bottom: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #10B981;
 }
@@ -1410,20 +1595,25 @@
 }
 
 .cal-day-cell.disabled {
-  color: #CBD5E1;
+  color: #94A3B8;
+  background: rgba(241, 245, 249, 0.72);
+  border-color: transparent;
+  box-shadow: none;
   cursor: not-allowed;
-  background: transparent;
 }
 
 .cal-day-cell.is-today:not(.active) {
-  border-color: var(--c-primary);
+  border: 2px solid var(--c-primary);
   color: var(--c-primary);
   font-weight: 800;
-  background: rgba(48, 97, 140, 0.06);
+  background: #EFF6FF;
 }
 
 .cal-day-cell.other-month {
   color: #CBD5E1;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   opacity: 0.45;
 }
 
@@ -1442,8 +1632,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 20px;
-  max-height: 310px;
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-height: 150px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -1452,6 +1644,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   padding: 12px 16px;
   border: 1.5px solid var(--c-border);
   border-radius: var(--radius-md);
@@ -1643,10 +1837,6 @@
 
   .rec-card.primary-rec:hover {
     transform: translateY(-4px);
-  }
-
-  .consultation-booking-grid {
-    grid-template-columns: 1fr;
   }
 
   .stats-summary-grid {

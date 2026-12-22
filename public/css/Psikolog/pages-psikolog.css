@@ -880,6 +880,8 @@
   width: 100%;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  align-items: center;
   gap: 8px;
   text-align: center;
 }
@@ -893,6 +895,9 @@
 }
 
 .cal-day-cell {
+  width: 100%;
+  max-width: 54px;
+  margin: 0 auto;
   min-height: 48px;
   height: 50px;
   display: flex;

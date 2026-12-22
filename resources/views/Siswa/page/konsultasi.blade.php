@@ -1,4 +1,4 @@
-//konsultasi.blade.php
+{{-- konsultasi.blade.php --}}
 
 @extends('Siswa.layouts.app', [
     'title' => 'Konsultasi — Buddy For Youth (B-Youth)',
@@ -11,9 +11,9 @@
   .cal-day-cell.has-pending-zoom-slot::after {
     content: "";
     position: absolute;
-    bottom: 4px;
-    width: 5px;
-    height: 5px;
+    bottom: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #F59E0B;
   }
@@ -69,8 +69,8 @@
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <a href="{{ route('siswa.riwayat_konsultasi') }}" class="btn-step-action btn-outline-action" style="padding:10px 16px; font-weight:700; text-decoration:none; background:rgba(255,255,255,0.95); border-radius:10px; color:var(--c-primary); display:inline-flex; align-items:center; gap:6px;" title="Lihat Detail & Catatan Lengkap Sesi Konsultasi">
+      <div class="banner-actions-wrap">
+        <a href="{{ route('siswa.riwayat_konsultasi') }}" class="btn-step-action btn-outline-action banner-detail-btn" title="Lihat Detail & Catatan Lengkap Sesi Konsultasi">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           <span>Detail &amp; Catatan</span>
         </a>
@@ -94,7 +94,7 @@
   <div class="consultation-booking-grid">
     
     <!-- LEFT COLUMN: KALENDER INTERAKTIF -->
-    <div class="booking-card">
+    <div class="booking-card booking-calendar-card">
       <div class="booking-card-header">
         <div class="booking-card-title">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -105,61 +105,65 @@
           </svg>
           <span>Pilih Tanggal Konsultasi</span>
         </div>
-        <span style="font-size:12.5px; color:var(--c-text-muted); font-weight:600;">Kalender Interaktif</span>
       </div>
 
-      <!-- Month Navigation Bar -->
-      <div class="calendar-month-bar">
-        <button type="button" class="cal-nav-btn" id="btnCalPrev" title="Bulan Sebelumnya">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <span class="cal-month-name" id="calMonthLabel">-</span>
-        <button type="button" class="cal-nav-btn" id="btnCalNext" title="Bulan Berikutnya">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-      </div>
-
-      <!-- Calendar Weekday Headers -->
-      <div class="calendar-weekdays-row">
-        <span>Sen</span>
-        <span>Sel</span>
-        <span>Rab</span>
-        <span>Kam</span>
-        <span>Jum</span>
-        <span>Sab</span>
-        <span>Min</span>
-      </div>
-
-      <!-- Calendar Days Grid (Populated dynamically) -->
-      <div class="calendar-days-grid" id="calendarDaysGrid"></div>
-
-      <!-- Calendar Legend & Quick Controls -->
-      <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--c-border-light); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--c-text-muted);">
-        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <span style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="width:8px; height:8px; background:#10B981; border-radius:50%;"></span>
-            Siap Dibooking (Ada Zoom)
-          </span>
-          <span style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="width:8px; height:8px; background:#F59E0B; border-radius:50%;"></span>
-            Menunggu Link Zoom
-          </span>
-          <span style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="width:8px; height:8px; background:var(--c-primary); border-radius:50%;"></span>
-            Tanggal Terpilih
-          </span>
+      <!-- Calendar Interactive Shell -->
+      <div class="calendar-shell">
+        <!-- Month Navigation Bar -->
+        <div class="calendar-month-bar">
+          <button type="button" class="cal-nav-btn" id="btnCalPrev" title="Bulan Sebelumnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="cal-month-name" id="calMonthLabel">-</span>
+          <button type="button" class="cal-nav-btn" id="btnCalNext" title="Bulan Berikutnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
         </div>
-        <button type="button" class="btn-step-action btn-outline-action" id="btnCalToday" style="padding:4px 10px; font-size:11.5px; border-radius:6px;">
-          Hari Ini
-        </button>
+
+        <!-- Calendar Weekday Headers -->
+        <div class="calendar-weekdays-row">
+          <span>Sen</span>
+          <span>Sel</span>
+          <span>Rab</span>
+          <span>Kam</span>
+          <span>Jum</span>
+          <span>Sab</span>
+          <span>Min</span>
+        </div>
+
+        <!-- Calendar Days Grid (Populated dynamically) -->
+        <div class="calendar-days-grid" id="calendarDaysGrid"></div>
       </div>
 
-      <!-- Dynamic Section: Slot Terbuka pada Tanggal Terpilih -->
-      <div id="dateSpecificSlotsSection" style="margin-top:18px;"></div>
+      <!-- Calendar Legend & Dynamic Notice Anchored Cleanly -->
+      <div class="booking-calendar-bottom">
+        <div class="calendar-legend-row">
+          <div class="calendar-legend-items">
+            <span class="calendar-legend-item">
+              <span style="width:8px; height:8px; background:#10B981; border-radius:50%; flex-shrink:0;"></span>
+              Siap Dibooking (Ada Zoom)
+            </span>
+            <span class="calendar-legend-item">
+              <span style="width:8px; height:8px; background:#F59E0B; border-radius:50%; flex-shrink:0;"></span>
+              Menunggu Link Zoom
+            </span>
+            <span class="calendar-legend-item">
+              <span style="width:8px; height:8px; background:var(--c-primary); border-radius:50%; flex-shrink:0;"></span>
+              Tanggal Terpilih
+            </span>
+          </div>
+          <button type="button" class="btn-step-action btn-outline-action cal-today-btn" id="btnCalToday">
+            Hari Ini
+          </button>
+        </div>
+
+        <!-- Dynamic Section: Slot Terbuka pada Tanggal Terpilih -->
+        <div id="dateSpecificSlotsSection"></div>
+      </div>
     </div>
 
     <!-- RIGHT COLUMN: PILIHAN JAM, PSIKOLOG & FORM PENGAJUAN -->
-    <div class="booking-card">
+    <div class="booking-card booking-form-card">
       <div class="booking-card-header">
         <div class="booking-card-title">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -168,10 +172,10 @@
           </svg>
           <span>Pilihan Jam &amp; Psikolog</span>
         </div>
-        <span style="font-size:12.5px; color:var(--c-text-muted); font-weight:600;">Sesi 1-on-1</span>
+        <span class="booking-card-sub">Sesi 1-on-1</span>
       </div>
 
-      <form id="formBookingKonsultasi" action="{{ route('siswa.konsultasi.booking') }}" method="POST" style="display:flex; flex-direction:column; gap:16px;">
+      <form id="formBookingKonsultasi" class="booking-form-layout" action="{{ route('siswa.konsultasi.booking') }}" method="POST">
         @csrf
         <!-- Hidden Inputs for dynamic booking -->
         <input type="hidden" name="tanggal_konsultasi" id="bookingTanggalKonsultasi" value="{{ date('Y-m-d') }}" required>
@@ -181,9 +185,9 @@
 
         <!-- 1. PILIH PSIKOLOG -->
         <div>
-          <label class="form-label" style="font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <label class="form-label booking-section-label">
             <span style="color:var(--c-text-heading);">Pilih Psikolog Pembimbing:</span>
-            <span style="font-size:11.5px; color:#10B981; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+            <span style="font-size:11.5px; color:#10B981; font-weight:700; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
               <span style="width:6px; height:6px; border-radius:50%; background:#10B981;"></span>
               Tersertifikasi HIMPSI
             </span>
@@ -200,17 +204,17 @@
                    data-id="{{ $psk->id_psikolog }}" 
                    data-nama="{{ $psk->nama }}"
                    onclick="choosePsikologById('{{ $psk->id_psikolog }}')"
-                   style="border:1.5px solid {{ $isFirst ? 'var(--c-primary)' : 'var(--c-border)' }}; border-radius:12px; padding:10px 14px; background:{{ $isFirst ? '#F0F7FD' : '#FFFFFF' }}; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:all 0.2s ease;">
-                <div style="display:flex; align-items:center; gap:12px;">
+                   style="border:1.5px solid {{ $isFirst ? 'var(--c-primary)' : 'var(--c-border)' }}; border-radius:12px; padding:10px 14px; background:{{ $isFirst ? '#F0F7FD' : '#FFFFFF' }}; display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; transition:all 0.2s ease;">
+                <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
                   <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg, #30618C 0%, #1D4363 100%); color:#fff; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                     {{ $ini }}
                   </div>
-                  <div>
-                    <div style="font-size:13.5px; font-weight:700; color:var(--c-text-heading);">{{ $psk->nama }}</div>
-                    <div style="font-size:12px; color:var(--c-text-muted);">{{ $psk->spesialisasi ?? 'Psikolog Pendidikan' }}</div>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:13.5px; font-weight:700; color:var(--c-text-heading); word-break:break-word;">{{ $psk->nama }}</div>
+                    <div style="font-size:12px; color:var(--c-text-muted); word-break:break-word;">{{ $psk->spesialisasi ?? 'Psikolog Pendidikan' }}</div>
                   </div>
                 </div>
-                <div class="radio-indicator" style="width:18px; height:18px; border-radius:50%; border:2px solid {{ $isFirst ? 'var(--c-primary)' : '#CBD5E1' }}; display:flex; align-items:center; justify-content:center;">
+                <div class="radio-indicator" style="width:18px; height:18px; border-radius:50%; border:2px solid {{ $isFirst ? 'var(--c-primary)' : '#CBD5E1' }}; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                   <div class="radio-dot" style="width:8px; height:8px; border-radius:50%; background:var(--c-primary); display:{{ $isFirst ? 'block' : 'none' }};"></div>
                 </div>
               </div>
@@ -223,13 +227,13 @@
         </div>
 
         <!-- 2. PILIHAN JAM SESI -->
-        <div>
-          <label class="form-label" style="font-weight:700; font-size:13px; color:var(--c-text-heading); display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <div class="booking-slots-section">
+          <label class="form-label booking-section-label">
             <span>Pilihan Jam Konseling:</span>
             <span id="slotCountBadge" style="font-size:11.5px; color:var(--c-text-muted); font-weight:600;">Memuat slot...</span>
           </label>
 
-          <div class="time-slots-list" id="timeSlotsContainer" style="margin-bottom:0; min-height:60px;">
+          <div class="time-slots-list" id="timeSlotsContainer">
             <!-- Populated dynamically via JS from openSlotsData -->
           </div>
         </div>
@@ -239,32 +243,33 @@
           <label class="form-label" style="font-weight:700; font-size:13px; color:var(--c-text-heading); display:block; margin-bottom:6px;">
             Topik Bimbingan / Catatan Pertanyaan:
           </label>
-          <textarea name="topik_pembahasan" rows="3" class="form-input" placeholder="Contoh: Ingin memvalidasi pilihan jurusan SNBP/SNBT berdasarkan nilai rapor semester 1-5 dan minat bakat..." style="width:100%; padding:10px 14px; border:1.5px solid var(--c-border); border-radius:10px; font-family:inherit; font-size:13px;"></textarea>
+          <textarea name="topik_pembahasan" rows="3" class="form-input" placeholder="Contoh: Ingin memvalidasi pilihan jurusan SNBP/SNBT berdasarkan nilai rapor semester 1-5 dan minat bakat..." style="width:100%; padding:10px 14px; border:1.5px solid var(--c-border); border-radius:10px; font-family:inherit; font-size:13px; resize:vertical;"></textarea>
         </div>
 
-        <!-- 4. RINGKASAN PENGAJUAN -->
-        <div class="booking-confirm-box" style="margin-bottom:6px;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px;">
-            <span><strong>Tanggal:</strong></span>
-            <span id="selectedDateSummary" style="font-weight:700; color:var(--c-primary);">-</span>
+        <!-- 4 & 5. RINGKASAN PENGAJUAN + TOMBOL SUBMIT (Anchored at bottom) -->
+        <div class="booking-form-bottom">
+          <div class="booking-confirm-box" style="margin-bottom:0;">
+            <div class="booking-summary-row">
+              <span><strong>Tanggal:</strong></span>
+              <span id="selectedDateSummary" style="font-weight:700; color:var(--c-primary); text-align:right;">-</span>
+            </div>
+            <div class="booking-summary-row">
+              <span><strong>Sesi Waktu:</strong></span>
+              <span id="selectedSlotSummary" style="font-weight:700; color:var(--c-text-heading); text-align:right;"><span style="color:var(--c-text-muted); font-weight:500;">Belum Dipilih</span></span>
+            </div>
+            <div class="booking-summary-row" style="margin-bottom:0;">
+              <span><strong>Psikolog:</strong></span>
+              <span id="selectedPsikologSummary" style="font-weight:700; color:var(--c-text-heading); text-align:right;">{{ $psikologs->first()->nama ?? 'Psikolog Pembimbing' }}</span>
+            </div>
           </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px;">
-            <span><strong>Sesi Waktu:</strong></span>
-            <span id="selectedSlotSummary" style="font-weight:700; color:var(--c-text-heading);"><span style="color:var(--c-text-muted); font-weight:500;">Belum Dipilih</span></span>
-          </div>
-          <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <span><strong>Psikolog:</strong></span>
-            <span id="selectedPsikologSummary" style="font-weight:700; color:var(--c-text-heading);">{{ $psikologs->first()->nama ?? 'Psikolog Pembimbing' }}</span>
-          </div>
-        </div>
 
-        <!-- 5. TOMBOL SUBMIT -->
-        <button type="submit" class="btn-primary-action" style="width:100%; justify-content:center; padding:12px; font-size:14px; font-weight:700; border-radius:10px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Konfirmasi &amp; Ajukan Konsultasi</span>
-        </button>
+          <button type="submit" class="btn-primary-action booking-submit-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Konfirmasi &amp; Ajukan Konsultasi</span>
+          </button>
+        </div>
       </form>
     </div>
 
@@ -608,19 +613,19 @@
       const otherPskName = (otherSlots[0].psikolog && otherSlots[0].psikolog.nama) ? otherSlots[0].psikolog.nama : 'Psikolog Lain';
       const otherPskId = otherSlots[0].id_psikolog;
       container.innerHTML = `
-        <div style="background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:12px; padding:18px 16px; text-align:center;">
-          <div style="width:38px; height:38px; border-radius:50%; background:#EFF6FF; color:var(--c-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <div class="slots-empty-state">
+          <div style="width:42px; height:42px; border-radius:50%; background:#EFF6FF; color:var(--c-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           </div>
-          <div style="font-size:13px; font-weight:700; color:var(--c-text-heading); margin-bottom:4px;">
+          <div style="font-size:13.5px; font-weight:700; color:var(--c-text-heading); margin-bottom:4px;">
             Tidak Ada Slot untuk ${selectedPsikologNama}
           </div>
-          <div style="font-size:12px; color:var(--c-text-muted); line-height:1.4; margin-bottom:12px;">
+          <div style="font-size:12.5px; color:var(--c-text-muted); line-height:1.45; margin-bottom:14px;">
             Psikolog ini belum membuka jadwal pada tanggal ini.
           </div>
           <button type="button" onclick="choosePsikologById('${otherPskId}')" 
                   class="btn-step-action btn-outline-action" 
-                  style="padding:6px 14px; font-size:12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; margin:0 auto; background:#FFFFFF;">
+                  style="padding:7px 16px; font-size:12.5px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; margin:0 auto; background:#FFFFFF;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             <span>Alihkan ke ${otherPskName} (${otherSlots.length} slot)</span>
           </button>
@@ -631,14 +636,14 @@
         badgeCount.innerHTML = `<span style="color:var(--c-text-muted); font-weight:600;">0 slot terbuka</span>`;
       }
       container.innerHTML = `
-        <div style="background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:12px; padding:22px 16px; text-align:center;">
-          <div style="width:40px; height:40px; border-radius:50%; background:#F1F5F9; color:#94A3B8; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <div class="slots-empty-state">
+          <div style="width:44px; height:44px; border-radius:50%; background:#F1F5F9; color:#94A3B8; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           </div>
-          <div style="font-size:13.5px; font-weight:700; color:var(--c-text-heading); margin-bottom:4px;">
+          <div style="font-size:14px; font-weight:700; color:var(--c-text-heading); margin-bottom:5px;">
             Tidak Ada Slot Konsultasi Tersedia
           </div>
-          <div style="font-size:12px; color:var(--c-text-muted); line-height:1.5;">
+          <div style="font-size:12.5px; color:var(--c-text-muted); line-height:1.55;">
             Psikolog belum membuka slot sesi pada tanggal ini.<br>
             Silakan pilih tanggal yang bertanda titik hijau (<span style="color:#10B981; font-weight:800;">●</span>) pada kalender.
           </div>
