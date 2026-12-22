@@ -134,7 +134,7 @@ class ForwardChainingEngine:
                 condition=lambda f: 'R' in f.get('top_types', []) and (
                     'I' in f.get('top_types', []) or 'C' in f.get('top_types', [])
                 ),
-                supported_prodis=['PRODI-TM', 'PRODI-TS', 'PRODI-TE', 'PRODI-TL', 'PRODI-TG', 'PRODI-AGRO', 'PRODI-TK'],
+                supported_prodis=['PRODI-TM', 'PRODI-TS', 'PRODI-TE', 'PRODI-TL', 'PRODI-TG', 'PRODI-AGRO', 'PRODI-TK', 'PRODI-LOG'],
                 cluster='Teknik Industri, Mesin & Rekayasa Infrastruktur',
                 reason=(
                     "Ketertarikan kuat pada objek fisik nyata (R) disertai analisis penalaran teknis "
@@ -219,7 +219,7 @@ class ForwardChainingEngine:
                 condition=lambda f: f.get('has_academic_data', False) and (
                     f.get('academic_grades', {}).get('Matematika', 0) >= 85
                 ),
-                supported_prodis=['PRODI-TI', 'PRODI-STAT', 'PRODI-TM', 'PRODI-TS', 'PRODI-TE', 'PRODI-TK', 'PRODI-AKTU', 'PRODI-AKT'],
+                supported_prodis=['PRODI-TI', 'PRODI-STAT', 'PRODI-TM', 'PRODI-TS', 'PRODI-TE', 'PRODI-TK', 'PRODI-AKTU', 'PRODI-AKT', 'PRODI-LOG'],
                 cluster='Penguatan Kognitif Kuantitatif',
                 reason=(
                     "Capaian nilai Matematika >= 85 membuktikan kesiapan kognitif tinggi "

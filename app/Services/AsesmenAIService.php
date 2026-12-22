@@ -529,7 +529,7 @@ class AsesmenAIService
         } elseif (str_contains($prodiName, 'kedokteran') || str_contains($prodiName, 'kesehatan') || str_contains($prodiName, 'biologi') || str_contains($prodiName, 'bioteknologi') || str_contains($prodiName, 'farmasi') || str_contains($prodiName, 'keperawatan') || str_contains($prodiName, 'gizi')) {
             $academicScore = (0.50 * $ipas) + (0.30 * $mtk) + (0.20 * $ing);
             $keyMapels = ['IPAS/Biologi' => $ipas, 'Matematika' => $mtk];
-        } elseif (str_contains($prodiName, 'akuntansi') || str_contains($prodiName, 'manajemen') || str_contains($prodiName, 'bisnis') || str_contains($prodiName, 'statistika') || str_contains($prodiName, 'aktuaria') || str_contains($prodiName, 'logistik') || str_contains($prodiName, 'perbankan') || str_contains($prodiName, 'pemasaran')) {
+        } elseif (str_contains($prodiName, 'akuntansi') || str_contains($prodiName, 'manajemen') || str_contains($prodiName, 'bisnis') || str_contains($prodiName, 'ekonomi') || str_contains($prodiName, 'statistika') || str_contains($prodiName, 'aktuaria') || str_contains($prodiName, 'logistik') || str_contains($prodiName, 'perbankan') || str_contains($prodiName, 'pemasaran')) {
             $academicScore = (0.45 * $mtk) + (0.30 * $ing) + (0.25 * $indo);
             $keyMapels = ['Matematika' => $mtk, 'Bahasa Inggris' => $ing];
         } elseif (str_contains($prodiName, 'desain') || str_contains($prodiName, 'seni') || str_contains($prodiName, 'dkv') || str_contains($prodiName, 'arsitektur') || str_contains($prodiName, 'film') || str_contains($prodiName, 'musik') || str_contains($prodiName, 'interior')) {
