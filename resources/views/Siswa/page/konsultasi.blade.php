@@ -40,6 +40,83 @@
     color: #B45309;
     border: 1px solid #FDE68A;
   }
+
+  .psikolog-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: #F8FAFC;
+    border: 1px solid var(--c-border-light, #E2E8F0);
+    border-radius: 10px;
+  }
+
+  .psikolog-pagination-info {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-text-muted);
+  }
+
+  .psikolog-pagination-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-left: auto;
+  }
+
+  .psikolog-page-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--c-text-body);
+    background: #FFFFFF;
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    line-height: 1;
+  }
+
+  .psikolog-page-btn:hover:not(:disabled) {
+    border-color: var(--c-primary);
+    color: var(--c-primary);
+    background: #EFF6FF;
+  }
+
+  .psikolog-page-btn.active {
+    background: var(--c-primary);
+    color: #FFFFFF;
+    border-color: var(--c-primary);
+  }
+
+  .psikolog-page-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    background: #F1F5F9;
+  }
+
+  .psikolog-page-btn.is-nav {
+    padding: 0 10px;
+    font-weight: 700;
+  }
+
+  .psikolog-pagination-dots {
+    font-size: 12px;
+    color: var(--c-text-muted);
+    padding: 0 3px;
+    user-select: none;
+  }
 </style>
 @endpush
 
@@ -193,18 +270,20 @@
             </span>
           </label>
           
-          <div class="psikolog-selector-list" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="psikolog-selector-list" id="psikologSelectorList" style="display:flex; flex-direction:column; gap:8px;">
             @forelse($psikologs as $psk)
               @php
                 $ini = strtoupper(substr($psk->nama, 0, 2));
                 $isFirst = $loop->first;
+                $isHiddenInit = $loop->index >= 2;
               @endphp
               <div class="psikolog-choice-card {{ $isFirst ? 'selected' : '' }}" 
                    id="pskChoice_{{ $psk->id_psikolog }}"
                    data-id="{{ $psk->id_psikolog }}" 
                    data-nama="{{ $psk->nama }}"
+                   data-psk-index="{{ $loop->index }}"
                    onclick="choosePsikologById('{{ $psk->id_psikolog }}')"
-                   style="border:1.5px solid {{ $isFirst ? 'var(--c-primary)' : 'var(--c-border)' }}; border-radius:12px; padding:10px 14px; background:{{ $isFirst ? '#F0F7FD' : '#FFFFFF' }}; display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; transition:all 0.2s ease;">
+                   style="border:1.5px solid {{ $isFirst ? 'var(--c-primary)' : 'var(--c-border)' }}; border-radius:12px; padding:10px 14px; background:{{ $isFirst ? '#F0F7FD' : '#FFFFFF' }}; display:{{ $isHiddenInit ? 'none' : 'flex' }}; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; transition:all 0.2s ease;">
                 <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
                   <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg, #30618C 0%, #1D4363 100%); color:#fff; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                     {{ $ini }}
@@ -224,6 +303,13 @@
               </div>
             @endforelse
           </div>
+
+          @if($psikologs->count() > 0)
+            <div class="psikolog-pagination-bar" id="psikologPaginationWrap" aria-label="Navigasi halaman psikolog">
+              <span class="psikolog-pagination-info" id="psikologPaginationInfo"></span>
+              <div class="psikolog-pagination-nav" id="psikologPaginationNav"></div>
+            </div>
+          @endif
         </div>
 
         <!-- 2. PILIHAN JAM SESI -->
@@ -675,6 +761,99 @@
     if (badge) badge.textContent = 'Tersedia (Dipilih)';
   }
 
+  // Pagination for Psychologist List (2 per page when > 2)
+  const PSIKOLOG_PER_PAGE = 2;
+  let psikologCurrentPage = 1;
+
+  function renderPsikologPage(page) {
+    const cards = Array.from(document.querySelectorAll('#psikologSelectorList .psikolog-choice-card'));
+    const total = cards.length;
+    const totalPages = Math.max(1, Math.ceil(total / PSIKOLOG_PER_PAGE));
+    psikologCurrentPage = Math.min(Math.max(1, parseInt(page, 10) || 1), totalPages);
+
+    const startIdx = (psikologCurrentPage - 1) * PSIKOLOG_PER_PAGE;
+    const endIdx = startIdx + PSIKOLOG_PER_PAGE;
+
+    cards.forEach((card, idx) => {
+      card.style.display = (idx >= startIdx && idx < endIdx) ? 'flex' : 'none';
+    });
+
+    const wrap = document.getElementById('psikologPaginationWrap');
+    const info = document.getElementById('psikologPaginationInfo');
+    const nav = document.getElementById('psikologPaginationNav');
+    if (!wrap || !nav || total === 0) return;
+
+    const showingStart = startIdx + 1;
+    const showingEnd = Math.min(endIdx, total);
+    if (info) {
+      info.innerHTML = `Menampilkan <strong>${showingStart}–${showingEnd}</strong> dari <strong>${total}</strong> psikolog`;
+    }
+
+    nav.innerHTML = '';
+
+    // Previous button with explicit label
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'psikolog-page-btn is-nav';
+    prevBtn.disabled = psikologCurrentPage === 1;
+    prevBtn.title = 'Halaman Sebelumnya';
+    prevBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg><span>Previous</span>';
+    prevBtn.addEventListener('click', () => renderPsikologPage(psikologCurrentPage - 1));
+    nav.appendChild(prevBtn);
+
+    // Compact numbered pages (1, 2, 3, ...)
+    const pagesToShow = [];
+    if (totalPages <= 5) {
+      for (let p = 1; p <= totalPages; p++) pagesToShow.push(p);
+    } else {
+      pagesToShow.push(1);
+      if (psikologCurrentPage > 3) pagesToShow.push('...');
+      for (let p = Math.max(2, psikologCurrentPage - 1); p <= Math.min(totalPages - 1, psikologCurrentPage + 1); p++) {
+        pagesToShow.push(p);
+      }
+      if (psikologCurrentPage < totalPages - 2) pagesToShow.push('...');
+      pagesToShow.push(totalPages);
+    }
+
+    pagesToShow.forEach(item => {
+      if (item === '...') {
+        const dots = document.createElement('span');
+        dots.className = 'psikolog-pagination-dots';
+        dots.textContent = '...';
+        nav.appendChild(dots);
+        return;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'psikolog-page-btn' + (item === psikologCurrentPage ? ' active' : '');
+      btn.textContent = String(item);
+      btn.setAttribute('aria-label', `Halaman ${item}`);
+      btn.addEventListener('click', () => renderPsikologPage(item));
+      nav.appendChild(btn);
+    });
+
+    // Next button with explicit label
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'psikolog-page-btn is-nav';
+    nextBtn.disabled = psikologCurrentPage === totalPages;
+    nextBtn.title = 'Halaman Berikutnya';
+    nextBtn.innerHTML = '<span>Next</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+    nextBtn.addEventListener('click', () => renderPsikologPage(psikologCurrentPage + 1));
+    nav.appendChild(nextBtn);
+  }
+
+  function ensurePsikologVisible(id) {
+    const cards = Array.from(document.querySelectorAll('#psikologSelectorList .psikolog-choice-card'));
+    const idx = cards.findIndex(c => String(c.getAttribute('data-id')) === String(id));
+    if (idx !== -1) {
+      const targetPage = Math.floor(idx / PSIKOLOG_PER_PAGE) + 1;
+      if (targetPage !== psikologCurrentPage) {
+        renderPsikologPage(targetPage);
+      }
+    }
+  }
+
   // Switch psychologist
   function choosePsikolog(id, nama) {
     selectedPsikologId = id;
@@ -704,6 +883,8 @@
       const ind = activeCard.querySelector('.radio-indicator');
       if (ind) ind.style.borderColor = 'var(--c-primary)';
     }
+
+    ensurePsikologVisible(id);
 
     // Re-render time slots for newly selected psychologist
     renderDynamicTimeSlots();
@@ -809,6 +990,10 @@
     }
 
     // Initial render
+    renderPsikologPage(1);
+    if (selectedPsikologId) {
+      ensurePsikologVisible(selectedPsikologId);
+    }
     renderCalendar(currentYear, currentMonth);
 
     // Form submission validation

@@ -64,11 +64,17 @@
         </div>
       </div>
       @if(!empty($topRekomendasi) && !empty($topRekomendasi->programStudi))
-        <div class="dash-value" style="font-size:16px; font-weight:800; color:var(--c-primary); margin:8px 0 4px;">
-          {{ $topRekomendasi->programStudi->nama_prodi }} ({{ round($topRekomendasi->skor) }}%)
+        <div class="rec-prodi-summary">
+          <div class="rec-prodi-name">
+            {{ $topRekomendasi->programStudi->nama_prodi }}
+          </div>
+          <span class="rec-prodi-match-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            {{ round($topRekomendasi->skor) }}% Kecocokan
+          </span>
         </div>
       @else
-        <div class="dash-value" style="font-size:14px; font-weight:700; color:var(--c-text-muted); margin:8px 0 4px;">
+        <div class="dash-value" style="font-size:14px; font-weight:700; color:var(--c-text-muted); margin:8px 0 4px; line-height:1.4;">
           Belum Ada Rekomendasi
         </div>
       @endif

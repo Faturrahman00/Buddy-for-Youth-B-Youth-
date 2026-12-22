@@ -56,13 +56,13 @@
     ? window.BYOUTH_SOALS
     : fallbackQuestions;
 
-  // 5 Skala Likert
+  // 5 Skala Likert (ukuran bulatan seragam di setiap pertanyaan)
   const likertOptions = [
-    { label: 'A', text: 'Sangat tidak setuju', value: 1, class: 'opt-sts', size: 'sz-lg' },
-    { label: 'B', text: 'Tidak setuju', value: 2, class: 'opt-ts', size: 'sz-md' },
-    { label: 'C', text: 'Agak setuju', value: 3, class: 'opt-ag', size: 'sz-sm' },
-    { label: 'D', text: 'Setuju', value: 4, class: 'opt-s', size: 'sz-md' },
-    { label: 'E', text: 'Sangat setuju', value: 5, class: 'opt-ss', size: 'sz-lg' },
+    { label: 'A', text: 'Sangat tidak setuju', value: 1, class: 'opt-sts', size: 'sz-eq' },
+    { label: 'B', text: 'Tidak setuju', value: 2, class: 'opt-ts', size: 'sz-eq' },
+    { label: 'C', text: 'Agak setuju', value: 3, class: 'opt-ag', size: 'sz-eq' },
+    { label: 'D', text: 'Setuju', value: 4, class: 'opt-s', size: 'sz-eq' },
+    { label: 'E', text: 'Sangat setuju', value: 5, class: 'opt-ss', size: 'sz-eq' },
   ];
 
   const typeColorMap = {
@@ -193,6 +193,7 @@
   const progressFill = document.getElementById('asesmenProgressFill');
   const progressText = document.getElementById('asesmenProgressText');
   const progressBadge = document.getElementById('asesmenProgressBadge');
+  const navCountBadge = document.getElementById('asesmenNavCountBadge');
   const stepDotsContainer = document.getElementById('asesmenStepDots');
   const targetContent = document.getElementById('asesmenCardContent');
   const hintText = document.getElementById('asesmenHint');
@@ -497,19 +498,22 @@
     refreshDraftResumeBanner();
   }
 
-  // ── Build 42 Step Dots ──────────────────────────────────────────────────
+  // ── Build 42 Number Boxes (Right Navigation Grid) ────────────────────────
   function buildStepDots() {
     if (!stepDotsContainer) return;
     stepDotsContainer.innerHTML = '';
     questions.forEach((q, i) => {
-      const dot = document.createElement('div');
-      dot.className = 'asesmen-step-dot';
-      dot.id = `dot-${i}`;
-      dot.title = `Soal ${i + 1}`;
-      dot.addEventListener('click', () => {
+      const box = document.createElement('button');
+      box.type = 'button';
+      box.className = 'asesmen-number-box';
+      box.id = `dot-${i}`;
+      box.textContent = String(i + 1);
+      box.title = `Buka Soal ${i + 1}`;
+      box.setAttribute('aria-label', `Soal ${i + 1}`);
+      box.addEventListener('click', () => {
         goToQuestion(i);
       });
-      stepDotsContainer.appendChild(dot);
+      stepDotsContainer.appendChild(box);
     });
   }
 
@@ -519,24 +523,26 @@
     card.className = 'asesmen-card-body';
 
     card.innerHTML = `
-      <div class="asesmen-q-header" style="display:flex; justify-content:flex-end; align-items:center; margin-bottom:18px;">
+      <div class="asesmen-q-header" style="display:flex; justify-content:flex-end; align-items:center; margin-bottom:12px;">
         <span class="q-number-pill" style="font-size:13px; font-weight:700; color:#64748B;">
           Pertanyaan <strong>${qIdx + 1}</strong> dari <strong>${questions.length}</strong>
         </span>
       </div>
 
-      <div class="asesmen-q-text" style="font-size:20px; font-weight:800; color:#1E293B; line-height:1.45; margin-bottom:34px; text-align:center; max-width:760px; margin-left:auto; margin-right:auto;">
-        ${q.pertanyaan}
-      </div>
+      <div class="asesmen-q-center" style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:8px 0;">
+        <div class="asesmen-q-text">
+          ${q.pertanyaan}
+        </div>
 
-      <div class="likert-circles-row" id="likertRow-${q.id}">
-        ${likertOptions.map(opt => `
-          <label class="likert-option ${opt.class} ${answers[q.nomor_urut || q.id] === opt.value ? 'selected' : ''}" data-value="${opt.value}">
-            <input type="radio" name="jawaban_${q.id}" value="${opt.value}" ${answers[q.nomor_urut || q.id] === opt.value ? 'checked' : ''}>
-            <div class="likert-circle-btn ${opt.class} ${opt.size}"></div>
-            <span class="likert-caption">${opt.text}</span>
-          </label>
-        `).join('')}
+        <div class="likert-circles-row" id="likertRow-${q.id}">
+          ${likertOptions.map(opt => `
+            <label class="likert-option ${opt.class} ${answers[q.nomor_urut || q.id] === opt.value ? 'selected' : ''}" data-value="${opt.value}">
+              <input type="radio" name="jawaban_${q.id}" value="${opt.value}" ${answers[q.nomor_urut || q.id] === opt.value ? 'checked' : ''}>
+              <div class="likert-circle-btn ${opt.class} ${opt.size}"></div>
+              <span class="likert-caption">${opt.text}</span>
+            </label>
+          `).join('')}
+        </div>
       </div>
     `;
 
@@ -604,15 +610,15 @@
     }
   }
 
-  // ── Update step dots ────────────────────────────────────────────────────
+  // ── Update number boxes ─────────────────────────────────────────────────
   function updateStepDots() {
     questions.forEach((q, i) => {
-      const dot = document.getElementById(`dot-${i}`);
-      if (!dot) return;
-      dot.className = 'asesmen-step-dot';
+      const box = document.getElementById(`dot-${i}`);
+      if (!box) return;
+      box.className = 'asesmen-number-box';
       const qKey = q.nomor_urut || q.id;
-      if (answers[qKey] !== undefined) dot.classList.add('done');
-      if (i === currentIndex) dot.classList.add('current');
+      if (answers[qKey] !== undefined) box.classList.add('done');
+      if (i === currentIndex) box.classList.add('current');
     });
   }
 
@@ -625,6 +631,7 @@
     if (progressFill) progressFill.style.width = `${pct}%`;
     if (progressText) progressText.textContent = `${answered} / ${total} Pertanyaan`;
     if (progressBadge) progressBadge.textContent = `${pct}% Selesai`;
+    if (navCountBadge) navCountBadge.textContent = `${answered}/${total}`;
   }
 
   // ── Update Nav Buttons ──────────────────────────────────────────────────
@@ -655,7 +662,7 @@
 
     if (hintText) {
       hintText.textContent = isAnswered
-        ? 'Jawaban tersimpan. Klik Selanjutnya atau pilih nomor lain pada progress bar.'
+        ? 'Jawaban tersimpan. Klik Selanjutnya atau klik nomor pada daftar soal.'
         : 'Pilih salah satu skala jawaban untuk melanjutkan.';
     }
   }

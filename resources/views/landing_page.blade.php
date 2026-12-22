@@ -15,9 +15,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/byouth-dialog.css') }}">
 
-  <link rel="stylesheet" href="{{ asset('css/landing_page.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/landing_page.css') }}?v={{ filemtime(public_path('css/landing_page.css')) }}">
 </head>
 <body>
+@php
+  $rawWa = preg_replace('/\D+/', '', (string) config('app.admin_whatsapp', '6281234567890'));
+  if (str_starts_with($rawWa, '0')) {
+      $waDigits = '62' . substr($rawWa, 1);
+  } elseif (!str_starts_with($rawWa, '62')) {
+      $waDigits = '62' . $rawWa;
+  } else {
+      $waDigits = $rawWa;
+  }
+  $waLocalDigits = str_starts_with($waDigits, '62') ? '0' . substr($waDigits, 2) : $waDigits;
+  $waDisplay = str_starts_with($waDigits, '62')
+      ? '+62 ' . trim(chunk_split(substr($waDigits, 2), 4, '-'), '-')
+      : $waLocalDigits;
+  $waUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode('Halo Admin B-Youth, saya ingin bertanya mengenai layanan B-Youth.');
+  $waPsikologUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode('Halo Admin B-Youth, saya seorang psikolog dan ingin mendaftarkan diri untuk bergabung di B-Youth.');
+  $adminEmail = (string) config('app.admin_email', 'admin@byouth.id');
+  $emailUrl = 'mailto:' . $adminEmail . '?subject=' . rawurlencode('Pertanyaan Layanan B-Youth');
+  $emailPsikologUrl = 'mailto:' . $adminEmail . '?subject=' . rawurlencode('Pendaftaran Mitra Psikolog B-Youth') . '&body=' . rawurlencode("Halo Admin B-Youth,\n\nSaya seorang psikolog dan berminat mendaftarkan diri untuk bergabung sebagai psikolog pembimbing di platform B-Youth.\n\nNama:\nNo. SIP:\nNo. Telepon:\n\nTerima kasih.");
+@endphp
 
 
   <!-- NAVBAR -->
@@ -389,6 +408,54 @@
   </section>
 
   <!-- ================================================================
+       BANNER PENDAFTARAN PSIKOLOG
+       ================================================================ -->
+  <section class="psikolog-join-section" id="gabung-psikolog" aria-labelledby="psikologJoinHeading">
+    <div class="psikolog-join-banner">
+      <div class="psikolog-join-left">
+        <div class="psikolog-join-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="psikolog-join-text">
+          <span class="psikolog-join-eyebrow">Kemitraan Psikolog</span>
+          <h3 id="psikologJoinHeading">Anda Seorang Psikolog?</h3>
+          <p>
+            Daftarkan diri Anda dan bergabung bersama kami untuk mendampingi siswa merencanakan masa depan mereka dengan menghubungi Admin kami di <strong>{{ $waDisplay }}</strong> atau melalui email <strong>{{ $adminEmail }}</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="psikolog-join-actions">
+        <a href="{{ $waPsikologUrl }}" target="_blank" rel="noopener noreferrer" class="btn-psikolog-wa" aria-label="Daftar Psikolog melalui WhatsApp Admin ({{ $waDisplay }})">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.31-1.65a11.86 11.86 0 0 0 5.75 1.47h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44Zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.46-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+          </svg>
+          <span class="btn-psikolog-wa-text">
+            <span>Daftar via WhatsApp</span>
+            <span class="btn-psikolog-wa-sub">{{ $waDisplay }}</span>
+          </span>
+        </a>
+
+        <a href="{{ $emailPsikologUrl }}" class="btn-psikolog-email" aria-label="Daftar Psikolog melalui Email Admin ({{ $adminEmail }})">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span class="btn-psikolog-wa-text">
+            <span>Hubungi via Email</span>
+            <span class="btn-psikolog-wa-sub">{{ $adminEmail }}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
        CTA SECTION
        ================================================================ -->
   <section class="lp-cta-section" aria-labelledby="ctaHeading">
@@ -416,6 +483,17 @@
         </div>
         <p class="footer-desc">Platform rekomendasi program studi dan konseling psikologi pendidikan untuk siswa.</p>
         <div class="footer-social">
+          <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Admin B-Youth" title="Chat WhatsApp Admin ({{ $waDisplay }})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.31-1.65a11.86 11.86 0 0 0 5.75 1.47h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44Zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.46-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+          </a>
+          <a href="{{ $emailUrl }}" aria-label="Email Admin B-Youth" title="Kirim Email ke Admin ({{ $adminEmail }})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </a>
           <a href="#" aria-label="Instagram B-Youth">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
           </a>
@@ -446,6 +524,37 @@
           <li><a href="#">Konseling Online</a></li>
           <li><a href="#">Data Akademik</a></li>
         </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Hubungi Admin</div>
+        <div class="footer-contact-stack">
+          <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="footer-wa-card" aria-label="Hubungi Admin via WhatsApp ({{ $waDisplay }})">
+            <span class="footer-wa-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.31-1.65a11.86 11.86 0 0 0 5.75 1.47h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44Zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.46-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+              </svg>
+            </span>
+            <span class="footer-wa-meta">
+              <span class="footer-wa-label">WhatsApp Admin</span>
+              <span class="footer-wa-number">{{ $waDisplay }}</span>
+            </span>
+          </a>
+
+          <a href="{{ $emailUrl }}" class="footer-email-card" aria-label="Hubungi Admin via Email ({{ $adminEmail }})">
+            <span class="footer-email-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <span class="footer-wa-meta">
+              <span class="footer-wa-label">Email Admin</span>
+              <span class="footer-wa-number">{{ $adminEmail }}</span>
+            </span>
+          </a>
+        </div>
+        <p class="footer-wa-hint">Klik untuk langsung terhubung dengan admin melalui WhatsApp atau Email.</p>
       </div>
     </div>
 
@@ -501,6 +610,19 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating WhatsApp Admin Button -->
+  <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="lp-wa-float" aria-label="Chat WhatsApp Admin {{ $waDisplay }}" title="Chat WhatsApp Admin ({{ $waDisplay }})">
+    <span class="lp-wa-float-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.31-1.65a11.86 11.86 0 0 0 5.75 1.47h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44Zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.46-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+      </svg>
+    </span>
+    <span class="lp-wa-float-text">
+      <span class="lp-wa-float-title">Chat Admin</span>
+      <span class="lp-wa-float-sub">{{ $waDisplay }}</span>
+    </span>
+  </a>
 
   <script src="{{ asset('js/landing_page.js') }}"></script>
   <script src="{{ asset('js/byouth-dialog.js') }}"></script>

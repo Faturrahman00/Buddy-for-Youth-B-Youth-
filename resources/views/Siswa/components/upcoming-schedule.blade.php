@@ -22,7 +22,7 @@
       $initialsPsikolog = strtoupper(substr($psikologNama, 0, 2));
     @endphp
 
-    <div class="upcoming-card-box">
+    <div class="upcoming-card-box" style="justify-content: flex-start;">
       <span class="upcoming-tag-ribbon">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -79,7 +79,7 @@
       </div>
     </div>
   @elseif(($availableSlotsCount ?? 0) > 0)
-    <div class="upcoming-card-box" style="padding: 18px 18px 16px;">
+    <div class="upcoming-card-box" style="padding: 18px 18px 16px; justify-content: flex-start;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
         @if(($readySlotsCount ?? 0) > 0)
           <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#027A48; background:#ECFDF3; border:1px solid #A6F4C5; padding:4px 10px; border-radius:999px;">

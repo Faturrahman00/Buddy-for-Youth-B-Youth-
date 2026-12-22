@@ -15,7 +15,7 @@
 ])
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/Siswa/asesmen.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/Siswa/asesmen.css') }}?v={{ filemtime(public_path('css/Siswa/asesmen.css')) }}">
 @endpush
 
 @section('content')
@@ -141,10 +141,10 @@
 
       <div class="raport-note" style="display:flex; flex-direction:column; gap:4px;">
         <div>
-          🔒 <strong>Nilai Rapor Terkunci:</strong> Nilai rapor disinkronkan otomatis dari menu <a href="{{ route('siswa.akademik') }}" style="color:var(--c-primary); font-weight:700; text-decoration:underline;">Data Akademik</a> dan tidak dapat diedit di sini.
+        <strong>Nilai Rapor Terkunci:</strong> Nilai rapor disinkronkan otomatis dari menu <a href="{{ route('siswa.akademik') }}" style="color:var(--c-primary); font-weight:700; text-decoration:underline;">Data Akademik</a> dan tidak dapat diedit di sini.
         </div>
         <div style="font-size:12px; color:#64748B;">
-          💡 <strong>Catatan:</strong> Nilai rapor ini <em>bersifat opsional</em>. Jika belum diisi nilainya atau dinonaktifkan, rekomendasi program studi tetap dihitung <strong>100% akurat</strong> berdasarkan minat RIASEC Anda.
+        <strong>Catatan:</strong> Nilai rapor ini <em>bersifat opsional</em>. Jika belum diisi nilainya atau dinonaktifkan, rekomendasi program studi tetap dihitung <strong>100% akurat</strong> berdasarkan minat RIASEC Anda.
         </div>
       </div>
     </div>
@@ -196,33 +196,68 @@
       <div class="asesmen-progress-track">
         <div class="asesmen-progress-fill" id="asesmenProgressFill" style="width:0%"></div>
       </div>
-      <div class="asesmen-step-dots" id="asesmenStepDots"></div>
     </div>
 
-    {{-- Single Question Card --}}
-    <div class="asesmen-question-card" id="asesmenQuestionCard">
-      <div id="asesmenCardContent"></div>
+    {{-- Workspace 2 Kolom Sejajar Sama Tinggi: Kiri (Soal) & Kanan (Daftar Nomor Soal) --}}
+    <div class="asesmen-workspace-grid">
+      {{-- Kiri: Single Question Card --}}
+      <div class="asesmen-question-card" id="asesmenQuestionCard">
+        <div id="asesmenCardContent"></div>
 
-      {{-- Navigation Row inside Card --}}
-      <div class="asesmen-card-nav" id="asesmenNavRow">
-        <button type="button" class="btn-asesmen-prev" id="btnAsesmenPrev" style="display:none">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-          Sebelumnya
-        </button>
-
-        <span class="asesmen-hint" id="asesmenHint">Pilih salah satu skala jawaban untuk melanjutkan.</span>
-
-        <div class="asesmen-card-nav-right">
-          <button type="button" class="btn-asesmen-next" id="btnAsesmenNext" disabled>
-            Selanjutnya
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        {{-- Navigation Row inside Card --}}
+        <div class="asesmen-card-nav" id="asesmenNavRow">
+          <button type="button" class="btn-asesmen-prev" id="btnAsesmenPrev" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            Sebelumnya
           </button>
-          <button type="button" class="btn-asesmen-finish" id="btnAsesmenFinish" style="display:none">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Selesai Menjawab
-          </button>
+
+          <span class="asesmen-hint" id="asesmenHint">Pilih salah satu skala jawaban untuk melanjutkan.</span>
+
+          <div class="asesmen-card-nav-right">
+            <button type="button" class="btn-asesmen-next" id="btnAsesmenNext" disabled>
+              Selanjutnya
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="btn-asesmen-finish" id="btnAsesmenFinish" style="display:none">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Selesai Menjawab
+            </button>
+          </div>
         </div>
       </div>
+
+      {{-- Kanan: Daftar Nomor Soal Kotak-Kotak --}}
+      <aside class="asesmen-nav-card" id="asesmenNavCard" aria-label="Daftar Nomor Soal">
+        <div class="asesmen-nav-card-header">
+          <div class="asesmen-nav-card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span>Daftar Soal</span>
+          </div>
+          <span class="asesmen-nav-count-badge" id="asesmenNavCountBadge">0/42</span>
+        </div>
+
+        <div class="asesmen-number-grid" id="asesmenStepDots"></div>
+
+        <div class="asesmen-nav-legend">
+          <div class="legend-item">
+            <span class="legend-swatch is-done"></span>
+            <span>Sudah dijawab</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch is-current"></span>
+            <span>Sedang dibuka</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch is-empty"></span>
+            <span>Belum dijawab</span>
+          </div>
+        </div>
+      </aside>
     </div>
 
   </div>
@@ -400,5 +435,5 @@
     window.BYOUTH_DRAFT_SAVE_URL = "{{ route('siswa.asesmen.draft.save') }}";
     window.BYOUTH_DRAFT_DELETE_URL = "{{ route('siswa.asesmen.draft.delete') }}";
   </script>
-  <script src="{{ asset('js/Siswa/asesmen.js') }}"></script>
+  <script src="{{ asset('js/Siswa/asesmen.js') }}?v={{ filemtime(public_path('js/Siswa/asesmen.js')) }}"></script>
 @endpush

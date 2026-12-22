@@ -29,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
   <link rel="stylesheet" href="{{ asset('css/byouth-dialog.css') }}">
   <link rel="stylesheet" href="{{ asset('css/byouth-responsive.css') }}">
   <style>
@@ -290,9 +290,6 @@
           <span>Belum memiliki akun?</span>
           <a href="{{ route('register') }}" class="btn-switch-auth" data-target="register" title="Buka formulir pendaftaran akun baru">
             <span>Daftar Sekarang</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
           </a>
         </div>
 
@@ -545,9 +542,6 @@
         <div class="auth-bottom-switch">
           <span>Sudah memiliki akun?</span>
           <a href="{{ route('login') }}" class="btn-switch-auth" data-target="login" title="Buka formulir masuk ke dashboard">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg);">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
             <span>Masuk</span>
           </a>
         </div>

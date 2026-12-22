@@ -1061,23 +1061,25 @@ select.modern-input option:not([value=""]) {
 .btn-switch-auth {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--c-primary);
   font-weight: 700;
   text-decoration: none;
-  padding: 4px 12px;
-  border-radius: 9px;
-  background: rgba(48, 97, 140, 0.07);
-  border: 1px solid rgba(48, 97, 140, 0.14);
-  transition: all 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  transition: color 0.2s ease, transform 0.2s ease;
   cursor: pointer;
 }
 
 .btn-switch-auth:hover {
-  background: rgba(48, 97, 140, 0.14);
+  background: transparent;
   color: var(--c-primary-dark);
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 4px 12px rgba(48, 97, 140, 0.12);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-switch-auth svg {

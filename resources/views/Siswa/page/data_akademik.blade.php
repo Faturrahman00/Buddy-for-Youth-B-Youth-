@@ -5,7 +5,7 @@
 ])
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/Siswa/data-akademik.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/Siswa/data-akademik.css') }}?v={{ filemtime(public_path('css/Siswa/data-akademik.css')) }}">
 @endpush
 
 
@@ -186,13 +186,13 @@
               <td class="col-sem">
                 <span class="row-semester-pill row-semester-val">{{ $sem }}</span>
               </td>
-              <td class="col-num">
+              <td class="col-num" data-label="Pengetahuan">
                 <span class="row-pengetahuan-val row-score-chip {{ $p > 0 ? 'filled' : 'zero' }}">{{ number_format($p, 0) }}</span>
               </td>
-              <td class="col-num">
+              <td class="col-num" data-label="Keterampilan">
                 <span class="row-keterampilan-val row-score-chip {{ $k > 0 ? 'filled' : 'zero' }}">{{ number_format($k, 0) }}</span>
               </td>
-              <td class="col-akhir">
+              <td class="col-akhir" data-label="Nilai Akhir">
                 <span class="row-akhir-val row-final-chip {{ $akhir >= 85 ? 'high' : ($akhir > 0 ? 'filled' : 'zero') }}">{{ number_format($akhir, 1) }}</span>
               </td>
               <td class="col-aksi">
@@ -212,7 +212,7 @@
       </table>
     </div>
 
-    <div style="padding:14px 20px; border-top:1px solid var(--c-border-light, #E2E8F0); background:#FAFCFE; font-size:12.5px; color:var(--c-text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div class="academic-table-footer" style="padding:14px 20px; border-top:1px solid var(--c-border-light, #E2E8F0); background:#FAFCFE; font-size:12.5px; color:var(--c-text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div style="display:flex; align-items:center; gap:8px;">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
         <span>Setiap semester memiliki 4 mata pelajaran pokok (default nilai 0). Klik <strong>Isi Nilai</strong> atau <strong>Ubah</strong> untuk memperbarui.</span>
@@ -226,5 +226,5 @@
 @endsection
 
 @push('scripts')
-  <script src="{{ asset('js/Siswa/data-akademik.js') }}"></script>
+  <script src="{{ asset('js/Siswa/data-akademik.js') }}?v={{ filemtime(public_path('js/Siswa/data-akademik.js')) }}"></script>
 @endpush

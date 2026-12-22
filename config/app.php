@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'admin_whatsapp' => env('ADMIN_WHATSAPP_NUMBER', '6288271477576'),
+    'admin_email' => env('ADMIN_EMAIL', 'admin@byouth.id'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
