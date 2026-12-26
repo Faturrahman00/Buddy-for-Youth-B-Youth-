@@ -313,24 +313,34 @@ class AsesmenController extends Controller
         $siswaId = $user->id_siswa ?? $user->id;
 
         $riwayats = SoalAsesmen::where('id_siswa', $siswaId)
-            ->with(['rekomendasi.programStudi'])
+            ->with([
+                'rekomendasi' => fn ($q) => $q->orderByDesc('skor'),
+                'rekomendasi.programStudi',
+            ])
             ->latest('tanggal')
+            ->orderByDesc('id_asesmen')
             ->paginate(8);
 
         $totalSesi = SoalAsesmen::where('id_siswa', $siswaId)->count();
         $totalSelesai = SoalAsesmen::where('id_siswa', $siswaId)->selesaiSiswa()->count();
 
-        // Cari rekomendasi prodi yang paling sering muncul
+        // Ambil rekomendasi teratas (skor tertinggi) dari asesmen selesai terbaru siswa
         $mostFrequentProdi = 'Belum Ada';
-        $topProdi = Rekomendasi::whereHas('asesmen', fn ($q) => $q->where('id_siswa', $siswaId))
-            ->with('programStudi')
-            ->select('id_prodi', DB::raw('count(*) as total'))
-            ->groupBy('id_prodi')
-            ->orderByDesc('total')
+        $latestSelesaiAsesmen = SoalAsesmen::where('id_siswa', $siswaId)
+            ->selesaiSiswa()
+            ->latest('tanggal')
+            ->orderByDesc('id_asesmen')
             ->first();
 
-        if ($topProdi && $topProdi->programStudi) {
-            $mostFrequentProdi = $topProdi->programStudi->nama_prodi;
+        if ($latestSelesaiAsesmen) {
+            $topProdi = Rekomendasi::where('id_asesmen', $latestSelesaiAsesmen->id_asesmen)
+                ->with('programStudi')
+                ->orderByDesc('skor')
+                ->first();
+
+            if ($topProdi && $topProdi->programStudi) {
+                $mostFrequentProdi = $topProdi->programStudi->nama_prodi;
+            }
         }
 
         return view('Siswa.page.riwayat_asesmen', [

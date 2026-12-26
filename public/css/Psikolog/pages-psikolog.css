@@ -285,6 +285,55 @@
   display: grid;
   grid-template-columns: 1.8fr 1.2fr;
   gap: 24px;
+  align-items: stretch;
+}
+
+.beranda-split-grid > .psikolog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.beranda-split-grid > .psikolog-card > .card-body-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.beranda-split-grid .featured-session-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.beranda-empty-session-box {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px;
+  background: linear-gradient(145deg, #F8FBFE 0%, #EEF5FC 100%);
+  border: 1.5px dashed #B9D0E4;
+  border-radius: 14px;
+  width: 100%;
+  min-height: 240px;
+}
+
+.beranda-empty-session-icon {
+  width: 52px;
+  height: 52px;
+  background: #E2EEF8;
+  border: 1px solid #C7DDEE;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  color: var(--c-primary);
 }
 
 /* Active Zoom Featured Card */

@@ -372,19 +372,17 @@
 
     {{-- Kartu Rekomendasi Program Studi AI --}}
     <section class="rec-section" id="recSection">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
-        <div>
+      <div class="rec-section-header">
+        <div class="rec-section-heading-wrap">
           <div class="rec-section-title">Top 3 Rekomendasi Program Studi</div>
           <p class="rec-section-sub" style="margin:0;">
             Program studi pilihan terbaik yang paling sesuai dengan minat dan potensi Anda <span id="recSubRaportNote"></span>.
           </p>
         </div>
 
-        <div style="display:flex; gap:10px;">
-          <a href="{{ route('siswa.riwayat_asesmen') }}" class="btn-table-action outline" style="font-weight:700;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Buka Riwayat
-          </div>
+        <a href="{{ route('siswa.riwayat_asesmen') }}" class="btn-buka-riwayat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Buka Riwayat</span>
         </a>
       </div>
 
@@ -395,8 +393,8 @@
       {{-- Catatan Penting: Kebijakan Program Studi Antarkampus --}}
       <div class="rec-policy-notice-box">
         <div class="rec-policy-icon">
-          </div>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
         <div class="rec-policy-content">
           <div class="rec-policy-title">Catatan Penting Pemilihan Program Studi:</div>
           <p class="rec-policy-text">

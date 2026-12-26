@@ -293,13 +293,13 @@
           </div>
         </div>
       @else
-        <div style="text-align: center; padding: 36px 16px; background: #FAFCFE; border: 1px dashed var(--c-border); border-radius: 12px;">
-          <div style="width: 44px; height: 44px; background: rgba(48,97,140,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; color: var(--c-primary);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
+        <div class="beranda-empty-session-box">
+          <div class="beranda-empty-session-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
           </div>
-          <h4 style="margin: 0 0 4px; font-size: 14.5px; font-weight: 700; color: var(--c-text-heading);">Tidak Ada Sesi Terjadwal</h4>
-          <p style="margin: 0 0 14px; font-size: 13px; color: var(--c-text-muted);">Buka slot jadwal baru agar siswa dapat mengajukan sesi konsultasi.</p>
-          <a href="{{ route('psikolog.jadwal') }}" class="btn-primary-action" style="display: inline-flex; padding: 8px 16px; text-decoration: none;">
+          <h4 style="margin: 0 0 6px; font-size: 15.5px; font-weight: 800; color: var(--c-text-heading);">Tidak Ada Sesi Terjadwal</h4>
+          <p style="margin: 0 0 18px; font-size: 13px; color: var(--c-text-muted); max-width: 380px;">Buka slot jadwal baru agar siswa dapat mengajukan sesi konsultasi.</p>
+          <a href="{{ route('psikolog.jadwal') }}" class="btn-primary-action" style="display: inline-flex; padding: 9px 20px; text-decoration: none;">
             + Buka Slot Baru
           </a>
         </div>
@@ -388,7 +388,7 @@
       </div>
 
       <!-- Quick Actions Grid -->
-      <div class="quick-tools-grid" style="margin-top: 20px; grid-template-columns: 1fr;">
+      <div class="quick-tools-grid" style="margin-top: auto; padding-top: 4px; grid-template-columns: 1fr;">
         <a href="{{ route('psikolog.riwayat') }}" class="quick-tool-btn" style="text-decoration:none;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
           <span>Rekap Riwayat</span>

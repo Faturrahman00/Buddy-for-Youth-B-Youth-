@@ -20,10 +20,10 @@
   <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
 
   <!-- Psikolog Portal Stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/Psikolog/dashboard-psikolog.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/Psikolog/pages-psikolog.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/Psikolog/dashboard-psikolog.css') }}?v={{ filemtime(public_path('css/Psikolog/dashboard-psikolog.css')) }}">
+  <link rel="stylesheet" href="{{ asset('css/Psikolog/pages-psikolog.css') }}?v={{ filemtime(public_path('css/Psikolog/pages-psikolog.css')) }}">
   <link rel="stylesheet" href="{{ asset('css/byouth-dialog.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/byouth-responsive.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/byouth-responsive.css') }}?v={{ filemtime(public_path('css/byouth-responsive.css')) }}">
 
   @stack('styles')
 </head>
