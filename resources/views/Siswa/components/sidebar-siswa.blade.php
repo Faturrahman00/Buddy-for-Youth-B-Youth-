@@ -123,7 +123,7 @@
 
   <!-- Sidebar Footer: Keluar -->
   <div class="sidebar-footer">
-    <button type="button" class="logout-btn" id="btnLogoutTrigger" data-modal-target="modalLogout" data-modal-toggle="modalLogout" title="Keluar dari akun">
+    <button type="button" class="logout-btn" id="btnLogoutTrigger" title="Keluar dari akun">
       <div class="logout-label-group">
         <span>Keluar</span>
       </div>

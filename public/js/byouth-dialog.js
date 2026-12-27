@@ -319,15 +319,15 @@
     }
   }, 3500);
 
-  // 4. Form submission transition: show loader when submitting forms
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form').forEach(function (form) {
-      form.addEventListener('submit', function () {
-        if (!form.hasAttribute('data-no-loader') && !form.classList.contains('no-loader')) {
-          const actionText = form.getAttribute('data-loading-text') || 'Memproses data...';
-          window.showGlassLoading(actionText, 0);
-        }
-      });
-    });
+  // 4. Form submission transition: show loader only when form submission is not prevented
+  document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (form.target === '_blank') return;
+    if (!form.hasAttribute('data-no-loader') && !form.classList.contains('no-loader')) {
+      const actionText = form.getAttribute('data-loading-text') || 'Memproses data...';
+      window.showGlassLoading(actionText, 0);
+    }
   });
 })();

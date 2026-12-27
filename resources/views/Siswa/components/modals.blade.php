@@ -34,24 +34,7 @@
 </div>
 
 <!-- 3. Modal Konfirmasi Keluar -->
-<div class="modal-overlay hidden" id="modalLogout" tabindex="-1" aria-hidden="true">
-  <div class="modal-box" style="max-width:420px;">
-    <div class="modal-header" style="background:#FEF3F2;">
-      <h4 class="modal-title" style="color:#B42318;">Konfirmasi Keluar</h4>
-      <button type="button" class="modal-close-btn modal-close-trigger" data-modal-hide="modalLogout" aria-label="Tutup Modal">&times;</button>
-    </div>
-    <div class="modal-body" style="font-size:15px; color:var(--c-text-body);">
-      Apakah Anda yakin ingin keluar dari akun <strong>{{ Auth::check() ? Auth::user()->name : 'Siswa' }}</strong>?
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn-step-action btn-outline-action modal-close-trigger" data-modal-hide="modalLogout">Batal</button>
-      <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-        @csrf
-        <button type="submit" class="btn-step-action" style="background:#B42318; color:#fff; padding:9px 18px; border-radius:var(--radius-sm); font-weight:700; border:none; cursor:pointer;">Ya, Keluar</button>
-      </form>
-    </div>
-  </div>
-</div>
+@include('components.modal-logout', ['guard' => 'siswa', 'userFallback' => 'Siswa'])
 
 
 <!-- 5. Modal Detail Hasil Asesmen (Card Detail Hasil Asesmen) -->

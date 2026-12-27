@@ -94,10 +94,7 @@
 
   <!-- Sidebar Footer: Keluar -->
   <div class="sidebar-footer">
-    <form method="POST" action="{{ route('logout') }}" id="logout-form" style="display:none;">
-        @csrf
-    </form>
-    <button type="button" class="logout-btn" title="Keluar dari akun" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+    <button type="button" class="logout-btn" id="btnLogoutTrigger" title="Keluar dari akun">
       <div class="logout-label-group">
         <span>Keluar</span>
       </div>

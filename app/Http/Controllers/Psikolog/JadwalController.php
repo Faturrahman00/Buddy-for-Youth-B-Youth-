@@ -73,7 +73,8 @@ class JadwalController extends Controller
         ]);
 
         // Cek jika tanggal konsultasi adalah hari ini, jam mulai tidak boleh sudah lewat
-        if ($validated['tanggal_konsultasi'] === $today && $validated['waktu_mulai'] < now()->format('H:i')) {
+        $waktuMulaiTrimmed = substr((string) $validated['waktu_mulai'], 0, 5);
+        if ($validated['tanggal_konsultasi'] === $today && $waktuMulaiTrimmed < now()->format('H:i')) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -117,6 +118,23 @@ class JadwalController extends Controller
             ->where('id_psikolog', $psikologId)
             ->firstOrFail();
 
+        if (in_array($konsultasi->status_booking, ['disetujui', 'ditolak', 'selesai'], true)) {
+            $pesan = match ($konsultasi->status_booking) {
+                'disetujui' => 'Slot jadwal yang sudah disetujui tidak dapat diedit lagi.',
+                'ditolak' => 'Slot jadwal yang sudah ditolak tidak dapat diedit lagi.',
+                default => 'Slot jadwal yang sudah selesai tidak dapat diedit lagi.',
+            };
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $pesan,
+                ], 422);
+            }
+
+            return redirect()->route('psikolog.jadwal')->with('error', $pesan);
+        }
+
         $rules = [
             'link_zoom' => 'nullable|url|max:255',
         ];
@@ -139,7 +157,8 @@ class JadwalController extends Controller
         ]);
 
         if ($konsultasi->status_booking === 'tersedia') {
-            if ($validated['tanggal_konsultasi'] === $today && $validated['waktu_mulai'] < now()->format('H:i')) {
+            $waktuMulaiTrimmed = substr((string) $validated['waktu_mulai'], 0, 5);
+            if ($validated['tanggal_konsultasi'] === $today && $waktuMulaiTrimmed < now()->format('H:i')) {
                 if ($request->expectsJson() || $request->ajax()) {
                     return response()->json([
                         'success' => false,
@@ -233,7 +252,24 @@ class JadwalController extends Controller
             ->where('id_psikolog', $psikologId)
             ->firstOrFail();
 
-        $alasan = $request->input('alasan_tolak', 'Jadwal berhalangan atau kuota telah penuh.');
+        if ($konsultasi->status_booking !== 'menunggu') {
+            $pesan = 'Hanya pengajuan booking dengan status menunggu yang dapat ditolak.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $pesan], 422);
+            }
+            return back()->with('error', $pesan);
+        }
+
+        $validated = $request->validate([
+            'alasan_tolak' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'alasan_tolak.required' => 'Alasan penolakan booking wajib diisi.',
+            'alasan_tolak.string' => 'Format alasan penolakan tidak valid.',
+            'alasan_tolak.min' => 'Alasan penolakan minimal 5 karakter agar jelas bagi siswa.',
+            'alasan_tolak.max' => 'Alasan penolakan maksimal 1000 karakter.',
+        ]);
+
+        $alasan = trim($validated['alasan_tolak']);
 
         $konsultasi->update([
             'status_booking' => 'ditolak',
@@ -241,10 +277,14 @@ class JadwalController extends Controller
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Pengajuan booking ditolak.']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Pengajuan booking ditolak.',
+                'alasan_tolak' => $alasan,
+            ]);
         }
 
-        return redirect()->route('psikolog.jadwal')->with('success', 'Pengajuan booking telah ditolak.');
+        return redirect()->route('psikolog.jadwal', ['tab' => 'pengajuan'])->with('success', 'Pengajuan booking telah ditolak beserta alasannya.');
     }
 
     public function selesai(Request $request, $id)

@@ -185,23 +185,23 @@
                 <label class="form-label" style="font-weight:700; font-size:12.5px; margin:0;">Tanggal Konsultasi</label>
                 <span id="labelSinkronKalender" style="font-size:11px; color:var(--c-primary); font-weight:600;">(Sinkron kalender)</span>
               </div>
-              <input type="date" id="inputTanggalKonsultasi" name="tanggal_konsultasi" class="form-input" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
+              <input type="date" id="inputTanggalKonsultasi" name="tanggal_konsultasi" class="form-input" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_konsultasi', date('Y-m-d')) }}" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <label class="form-label" style="font-weight:700; font-size:12.5px; display:block; margin-bottom:5px;">Waktu Mulai</label>
-                <input type="time" id="inputWaktuMulai" name="waktu_mulai" class="form-input" value="09:00" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
+                <input type="time" id="inputWaktuMulai" name="waktu_mulai" class="form-input" value="{{ old('waktu_mulai', '09:00') }}" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
               </div>
               <div>
                 <label class="form-label" style="font-weight:700; font-size:12.5px; display:block; margin-bottom:5px;">Waktu Selesai</label>
-                <input type="time" id="inputWaktuSelesai" name="waktu_selesai" class="form-input" value="10:00" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
+                <input type="time" id="inputWaktuSelesai" name="waktu_selesai" class="form-input" value="{{ old('waktu_selesai', '10:00') }}" required style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
               </div>
             </div>
 
             <div>
               <label class="form-label" style="font-weight:700; font-size:12.5px; display:block; margin-bottom:5px;">Tautan Zoom Sesi (Opsional)</label>
-              <input type="url" name="link_zoom" class="form-input" maxlength="255" placeholder="https://zoom.us/j/..." style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
+              <input type="url" name="link_zoom" class="form-input" maxlength="255" value="{{ old('link_zoom') }}" placeholder="https://zoom.us/j/..." style="width:100%; padding:9px 12px; border:1.5px solid var(--c-border); border-radius:8px;">
               <div style="font-size:11px; color:var(--c-text-muted); margin-top:3px;">Opsional. Dapat diisi sekarang, nanti melalui edit jadwal, atau saat memverifikasi pengajuan siswa.</div>
             </div>
 
@@ -249,6 +249,7 @@
               <option value="tersedia">Tersedia</option>
               <option value="disetujui">Disetujui</option>
               <option value="menunggu">Menunggu</option>
+              <option value="ditolak">Ditolak</option>
               <option value="selesai">Selesai</option>
             </select>
           </div>
@@ -301,6 +302,8 @@
                       <span class="status-tag pending">Menunggu Siswa</span>
                     @elseif($status === 'selesai')
                       <span class="status-tag selesai">Selesai</span>
+                    @elseif($status === 'ditolak')
+                      <span class="status-tag ditolak">Ditolak</span>
                     @else
                       <span class="status-tag">{{ ucfirst($status) }}</span>
                     @endif
@@ -363,7 +366,7 @@
                   </button>
                 @endif
 
-                @if($status !== 'selesai')
+                @if(!in_array($status, ['disetujui', 'ditolak', 'selesai']))
                   <button type="button" class="btn-slot-action outline btn-trigger-edit-jadwal"
                     data-id="{{ $slot->id_konsultasi }}"
                     data-tanggal="{{ $tgl->format('Y-m-d') }}"
@@ -507,15 +510,17 @@
           @endif
 
           <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <!-- Form Tolak -->
-            <form action="{{ route('psikolog.jadwal.tolak', $pengajuan->id_konsultasi) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menolak pengajuan bimbingan ini?');">
-              @csrf
-              @method('PUT')
-              <input type="hidden" name="alasan_tolak" value="Jadwal berhalangan atau kuota telah penuh.">
-              <button type="submit" class="btn-secondary-link" style="color:#B42318; border-color:#FECDCA; padding:8px 16px;">
-                Tolak
-              </button>
-            </form>
+            <!-- Button Tolak Booking -->
+            <button type="button" class="btn-secondary-link btn-trigger-tolak-booking"
+              data-id="{{ $pengajuan->id_konsultasi }}"
+              data-siswa="{{ $siswaNama }}"
+              data-sekolah="{{ $pengajuan->siswa->sekolah ?? 'Sekolah Siswa' }} • {{ $pengajuan->siswa->kelas ?? 'Kelas' }}"
+              data-tanggal="{{ \Carbon\Carbon::parse($pengajuan->tanggal_konsultasi)->translatedFormat('l, d F Y') }}"
+              data-waktu="{{ substr($pengajuan->waktu_mulai, 0, 5) }} - {{ substr($pengajuan->waktu_selesai, 0, 5) }} WIB"
+              data-catatan="{{ $pengajuan->topik_pembahasan ?? $pengajuan->catatan ?? 'Pengajuan konsultasi minat bakat dan rekomendasi program studi.' }}"
+              style="color:#B42318; border-color:#FECDCA; padding:8px 16px;">
+              Tolak
+            </button>
 
             <!-- Button Verifikasi & Setujui -->
             <button type="button" class="btn-primary-action btn-trigger-setujui-booking"
@@ -1001,12 +1006,62 @@
     }
   });
 
+  function notifySlotValidation(title, text, focusEl) {
+    if (typeof window.hideGlassLoading === 'function') {
+      window.hideGlassLoading();
+    }
+    if (typeof window.byouthAlert === 'function') {
+      window.byouthAlert({ title, text, icon: 'warning' }).then(() => {
+        if (focusEl && typeof focusEl.focus === 'function') {
+          focusEl.focus();
+        }
+      });
+    } else {
+      alert(text);
+      if (focusEl && typeof focusEl.focus === 'function') {
+        focusEl.focus();
+      }
+    }
+  }
+
+  function validateSlotDateTime(dateInput, startInput, endInput, pastDateMessage) {
+    if (!dateInput || !dateInput.value) return true;
+
+    if (dateInput.value < todayIsoStr) {
+      dateInput.value = todayIsoStr;
+      notifySlotValidation('Tanggal Tidak Valid', pastDateMessage, dateInput);
+      return false;
+    }
+
+    if (dateInput.value === todayIsoStr && startInput && startInput.value) {
+      const now = new Date();
+      const currentHours = String(now.getHours()).padStart(2, '0');
+      const currentMins = String(now.getMinutes()).padStart(2, '0');
+      const currentTime = `${currentHours}:${currentMins}`;
+      if (startInput.value < currentTime) {
+        notifySlotValidation(
+          'Jam Jadwal Sudah Terlewat',
+          `Waktu mulai (${startInput.value}) tidak boleh menggunakan jam yang sudah lewat hari ini (jam sekarang: ${currentTime} WIB).`,
+          startInput
+        );
+        return false;
+      }
+    }
+
+    if (startInput && endInput && startInput.value && endInput.value && endInput.value <= startInput.value) {
+      notifySlotValidation('Waktu Tidak Valid', 'Waktu selesai harus lebih akhir dari waktu mulai.', endInput);
+      return false;
+    }
+
+    return true;
+  }
+
   // Sync date input change back to calendar & validate against past dates
   document.getElementById('inputTanggalKonsultasi')?.addEventListener('change', (e) => {
     const val = e.target.value;
     if (val && val < todayIsoStr) {
-      alert('Tidak dapat memilih tanggal konsultasi di hari yang sudah lewat.');
       e.target.value = todayIsoStr;
+      notifySlotValidation('Tanggal Tidak Valid', 'Tidak dapat memilih tanggal konsultasi di hari yang sudah lewat.', e.target);
       return;
     }
     if (val) {
@@ -1022,40 +1077,15 @@
   const formBukaSlot = document.getElementById('formBukaSlot');
   if (formBukaSlot) {
     formBukaSlot.addEventListener('submit', function(e) {
-      const inputDate = document.getElementById('inputTanggalKonsultasi');
-      const inputStart = document.getElementById('inputWaktuMulai');
-      const inputEnd = document.getElementById('inputWaktuSelesai');
-
-      if (!inputDate || !inputDate.value) return;
-
-      if (inputDate.value < todayIsoStr) {
+      const ok = validateSlotDateTime(
+        document.getElementById('inputTanggalKonsultasi'),
+        document.getElementById('inputWaktuMulai'),
+        document.getElementById('inputWaktuSelesai'),
+        'Tidak dapat menambahkan jadwal pada hari yang sudah lewat.'
+      );
+      if (!ok) {
         e.preventDefault();
-        alert('Tidak dapat menambahkan jadwal pada hari yang sudah lewat.');
-        inputDate.value = todayIsoStr;
-        inputDate.focus();
         return false;
-      }
-
-      if (inputDate.value === todayIsoStr && inputStart && inputStart.value) {
-        const now = new Date();
-        const currentHours = String(now.getHours()).padStart(2, '0');
-        const currentMins = String(now.getMinutes()).padStart(2, '0');
-        const currentTime = `${currentHours}:${currentMins}`;
-        if (inputStart.value < currentTime) {
-          e.preventDefault();
-          alert(`Waktu mulai (${inputStart.value}) tidak boleh menggunakan jam yang sudah lewat hari ini (jam sekarang: ${currentTime} WIB).`);
-          inputStart.focus();
-          return false;
-        }
-      }
-
-      if (inputStart && inputEnd && inputStart.value && inputEnd.value) {
-        if (inputEnd.value <= inputStart.value) {
-          e.preventDefault();
-          alert('Waktu selesai harus lebih akhir dari waktu mulai.');
-          inputEnd.focus();
-          return false;
-        }
       }
     });
   }
@@ -1064,40 +1094,15 @@
   const formEditJadwal = document.getElementById('formEditJadwal');
   if (formEditJadwal) {
     formEditJadwal.addEventListener('submit', function(e) {
-      const editDate = document.getElementById('modalEditTanggalKonsultasi');
-      const editStart = document.getElementById('modalEditWaktuMulai');
-      const editEnd = document.getElementById('modalEditWaktuSelesai');
-
-      if (!editDate || !editDate.value) return;
-
-      if (editDate.value < todayIsoStr) {
+      const ok = validateSlotDateTime(
+        document.getElementById('modalEditTanggalKonsultasi'),
+        document.getElementById('modalEditWaktuMulai'),
+        document.getElementById('modalEditWaktuSelesai'),
+        'Tanggal konsultasi tidak boleh di hari yang sudah lewat.'
+      );
+      if (!ok) {
         e.preventDefault();
-        alert('Tanggal konsultasi tidak boleh di hari yang sudah lewat.');
-        editDate.value = todayIsoStr;
-        editDate.focus();
         return false;
-      }
-
-      if (editDate.value === todayIsoStr && editStart && editStart.value) {
-        const now = new Date();
-        const currentHours = String(now.getHours()).padStart(2, '0');
-        const currentMins = String(now.getMinutes()).padStart(2, '0');
-        const currentTime = `${currentHours}:${currentMins}`;
-        if (editStart.value < currentTime) {
-          e.preventDefault();
-          alert(`Waktu mulai (${editStart.value}) tidak boleh menggunakan jam yang sudah lewat hari ini (jam sekarang: ${currentTime} WIB).`);
-          editStart.focus();
-          return false;
-        }
-      }
-
-      if (editStart && editEnd && editStart.value && editEnd.value) {
-        if (editEnd.value <= editStart.value) {
-          e.preventDefault();
-          alert('Waktu selesai harus lebih akhir dari waktu mulai.');
-          editEnd.focus();
-          return false;
-        }
       }
     });
   }
@@ -1288,6 +1293,15 @@
       const status = btn.getAttribute('data-status') || 'tersedia';
       const siswa = btn.getAttribute('data-siswa') || '';
 
+      if (['disetujui', 'ditolak', 'selesai'].includes(status)) {
+        notifySlotValidation(
+          'Jadwal Terkunci',
+          `Slot jadwal yang sudah ${status} tidak dapat diedit lagi.`,
+          null
+        );
+        return;
+      }
+
       if (formEdit) {
         formEdit.action = `{{ url('/psikolog/jadwal') }}/${id}`;
       }
@@ -1299,7 +1313,7 @@
       if (status !== 'tersedia') {
         if (elEditStatusBox) elEditStatusBox.style.display = 'block';
         if (elEditStatusText) elEditStatusText.textContent = siswa ? `Terikat dengan Siswa: ${siswa}` : `Status Sesi: ${status}`;
-        if (elEditStatusDesc) elEditStatusDesc.textContent = 'Jadwal telah diajukan atau disetujui. Tanggal dan waktu dikunci, namun Anda dapat memasukkan atau memperbarui tautan Zoom.';
+        if (elEditStatusDesc) elEditStatusDesc.textContent = 'Jadwal sedang diajukan oleh siswa. Tanggal dan waktu dikunci, namun Anda masih dapat memperbarui tautan Zoom sebelum verifikasi.';
         if (elEditTgl) elEditTgl.readOnly = true;
         if (elEditStart) elEditStart.readOnly = true;
         if (elEditEnd) elEditEnd.readOnly = true;
@@ -1378,6 +1392,76 @@
         if (!linkZoom && elSetujuiZoom) {
           setTimeout(() => elSetujuiZoom.focus(), 150);
         }
+      }
+    });
+  });
+
+  // =========================================================================
+  // MODAL TOLAK BOOKING SISWA HANDLER
+  // =========================================================================
+  const modalTolak = document.getElementById('modalTolakBooking');
+  const formTolak = document.getElementById('formTolakBooking');
+  const elTolakNama = document.getElementById('modalTolakSiswaNama');
+  const elTolakMeta = document.getElementById('modalTolakSiswaMeta');
+  const elTolakJadwal = document.getElementById('modalTolakJadwalMeta');
+  const elTolakCatatan = document.getElementById('modalTolakCatatanSiswa');
+  const elTolakAlasanInput = document.getElementById('modalTolakInputAlasan');
+  const tolakPresetBtns = document.querySelectorAll('#tolakPresetList .tolak-preset-btn');
+
+  tolakPresetBtns.forEach(presetBtn => {
+    presetBtn.addEventListener('click', () => {
+      tolakPresetBtns.forEach(b => b.classList.remove('active'));
+      presetBtn.classList.add('active');
+
+      if (!elTolakAlasanInput) return;
+      if (presetBtn.getAttribute('data-custom') === '1') {
+        elTolakAlasanInput.value = '';
+        elTolakAlasanInput.focus();
+      } else {
+        elTolakAlasanInput.value = presetBtn.getAttribute('data-reason') || '';
+        elTolakAlasanInput.focus();
+      }
+    });
+  });
+
+  if (formTolak) {
+    formTolak.addEventListener('submit', (e) => {
+      const val = elTolakAlasanInput ? elTolakAlasanInput.value.trim() : '';
+      if (val.length < 5) {
+        e.preventDefault();
+        notifySlotValidation(
+          'Alasan Penolakan Belum Lengkap',
+          'Silakan pilih atau tuliskan alasan penolakan minimal 5 karakter agar jelas bagi siswa.',
+          elTolakAlasanInput
+        );
+        return false;
+      }
+    });
+  }
+
+  document.querySelectorAll('.btn-trigger-tolak-booking').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = btn.getAttribute('data-id');
+      const siswa = btn.getAttribute('data-siswa') || 'Siswa';
+      const sekolah = btn.getAttribute('data-sekolah') || '-';
+      const tgl = btn.getAttribute('data-tanggal') || '-';
+      const waktu = btn.getAttribute('data-waktu') || '-';
+      const catatan = btn.getAttribute('data-catatan') || 'Tidak ada catatan khusus.';
+
+      if (formTolak) {
+        formTolak.action = `{{ url('/psikolog/jadwal') }}/${id}/tolak`;
+      }
+      if (elTolakNama) elTolakNama.textContent = siswa;
+      if (elTolakMeta) elTolakMeta.textContent = sekolah;
+      if (elTolakJadwal) elTolakJadwal.textContent = `${tgl} • ${waktu}`;
+      if (elTolakCatatan) elTolakCatatan.textContent = catatan;
+      if (elTolakAlasanInput) elTolakAlasanInput.value = '';
+      tolakPresetBtns.forEach(b => b.classList.remove('active'));
+
+      if (modalTolak) {
+        modalTolak.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
     });
   });

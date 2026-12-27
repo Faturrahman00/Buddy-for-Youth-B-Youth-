@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.byouthToast({ type: 'info', message: @json(session('info')) });
   @endif
   @if($errors->any())
-    window.byouthToast({ type: 'error', message: 'Terdapat kesalahan pada input. Silakan periksa kembali.', duration: 5000 });
+    window.byouthToast({ type: 'error', message: @json($errors->first()), duration: 5000 });
   @endif
 });
 </script>

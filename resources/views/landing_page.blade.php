@@ -624,7 +624,24 @@
     </span>
   </a>
 
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{ asset('js/landing_page.js') }}"></script>
   <script src="{{ asset('js/byouth-dialog.js') }}"></script>
+  @if(session('success') || session('error'))
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      @if(session('success'))
+        if (typeof window.byouthToast === 'function') {
+          window.byouthToast({ type: 'success', message: @json(session('success')) });
+        }
+      @endif
+      @if(session('error'))
+        if (typeof window.byouthToast === 'function') {
+          window.byouthToast({ type: 'error', message: @json(session('error')) });
+        }
+      @endif
+    });
+  </script>
+  @endif
 </body>
 </html>

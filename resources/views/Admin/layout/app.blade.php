@@ -51,7 +51,8 @@
   </div>
 </div>
 
-<!-- Modals Component (To be added later as requested) -->
+<!-- Modal Konfirmasi Keluar -->
+@include('components.modal-logout', ['guard' => 'admin', 'userFallback' => 'Administrator'])
 
 <!-- SweetAlert2 & B-Youth Dialog -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

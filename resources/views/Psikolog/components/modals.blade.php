@@ -134,34 +134,7 @@
 </div>
 
 <!-- Modal 2: Konfirmasi Logout -->
-<div class="modal-overlay-custom" id="modalLogout" role="dialog" aria-modal="true" aria-labelledby="modalLogoutTitle">
-  <div class="modal-dialog-box" style="max-width: 440px;">
-    <div class="modal-header-custom">
-      <h3 id="modalLogoutTitle">Konfirmasi Keluar</h3>
-      <button type="button" class="modal-close-btn" data-close-modal="modalLogout" aria-label="Tutup">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-    <div class="modal-body-custom" style="text-align:center; padding:28px 24px;">
-      <div style="width:54px; height:54px; border-radius:50%; background:#FFF5F5; color:#E53E3E; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; border:2px solid #FED7D7;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </div>
-      <h4 style="font-size:17px; font-weight:800; color:#172C40; margin-bottom:6px;">Apakah Anda yakin ingin keluar?</h4>
-      <p style="font-size:13px; color:#6B8299;">Sesi login Anda sebagai {{ Auth::check() ? Auth::user()->name : 'Psikolog Dra. Maya Indriani, M.Psi.' }} akan diakhiri.</p>
-    </div>
-    <div class="modal-footer-custom" style="justify-content:center;">
-      <button type="button" class="btn-secondary-link" data-close-modal="modalLogout">Batal</button>
-      <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-        @csrf
-        <button type="submit" class="btn-publish-slot" style="margin-top:0; padding:10px 22px; background:#E53E3E; font-size:13px;">Ya, Keluar</button>
-      </form>
-    </div>
-  </div>
-</div>
+@include('components.modal-logout', ['guard' => 'psikolog', 'userFallback' => 'Psikolog'])
 
 <!-- Modal 3: Edit Jadwal Konsultasi & Tautan Zoom -->
 <div class="modal-overlay-custom" id="modalEditJadwal" role="dialog" aria-modal="true" aria-labelledby="modalEditJadwalTitle">
@@ -307,6 +280,109 @@
         <button type="button" class="btn-secondary-link" data-close-modal="modalSetujuiBooking">Batal</button>
         <button type="submit" class="btn-primary-action" style="background: #027A48; border-color: #027A48; padding: 9px 18px; font-weight: 700;">
           Setujui &amp; Konfirmasi Sesi
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 5: Tolak Pengajuan Booking Siswa -->
+@once
+<style>
+  .tolak-preset-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tolak-preset-btn {
+    border: 1.5px solid var(--c-border, #D5E2EE);
+    background: #FFFFFF;
+    color: var(--c-text-body, #3E5469);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.35;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tolak-preset-btn:hover {
+    border-color: #FDA29B;
+    background: #FFFBFB;
+    color: #B42318;
+  }
+  .tolak-preset-btn.active {
+    border-color: #F04438;
+    background: #FEF3F2;
+    color: #B42318;
+    font-weight: 700;
+  }
+</style>
+@endonce
+<div class="modal-overlay-custom" id="modalTolakBooking" role="dialog" aria-modal="true" aria-labelledby="modalTolakTitle">
+  <div class="modal-dialog-box" style="max-width: 580px;">
+    <div class="modal-header-custom" style="background: linear-gradient(135deg, #7F1D1D, #B42318); color: #fff; padding: 18px 24px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.2); color:#fff; display:flex; align-items:center; justify-content:center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+        </div>
+        <div>
+          <h3 id="modalTolakTitle" style="color:#fff; margin:0; font-size:17px;">Tolak Pengajuan Booking</h3>
+          <p style="font-size:12px; color:#FECDCA; margin:2px 0 0;">Pilih atau tuliskan alasan penolakan yang jelas untuk siswa</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn" data-close-modal="modalTolakBooking" aria-label="Tutup Modal" style="color: #fff; background: rgba(255,255,255,0.15); border: none; border-radius: 6px; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <form id="formTolakBooking" method="POST" data-loading-text="Menyimpan penolakan...">
+      @csrf
+      @method('PUT')
+      <div class="modal-body-custom" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px;">
+          <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase;">Informasi Pengajuan Siswa</div>
+          <div style="font-weight: 800; color: var(--c-text-heading); font-size: 14.5px; margin-top:2px;" id="modalTolakSiswaNama">-</div>
+          <div style="font-size: 12px; color: var(--c-text-muted);" id="modalTolakSiswaMeta">-</div>
+          <div style="font-size: 12.5px; color: var(--c-primary); font-weight:700; margin-top:4px;" id="modalTolakJadwalMeta">-</div>
+        </div>
+
+        <div>
+          <label style="font-size: 11.5px; font-weight: 800; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 4px;">Topik Bimbingan Siswa</label>
+          <div style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: var(--c-text-body);" id="modalTolakCatatanSiswa">-</div>
+        </div>
+
+        <div>
+          <label style="font-size: 12.5px; font-weight: 800; color: var(--c-text-heading); display: block; margin-bottom: 6px;">
+            Pilihan Alasan Penolakan
+          </label>
+          <div class="tolak-preset-list" id="tolakPresetList">
+            <button type="button" class="tolak-preset-btn" data-reason="Jadwal bertabrakan dengan agenda atau sesi konseling lain.">Jadwal bertabrakan dengan agenda lain</button>
+            <button type="button" class="tolak-preset-btn" data-reason="Psikolog berhalangan hadir pada tanggal dan jam yang dipilih.">Psikolog berhalangan hadir</button>
+            <button type="button" class="tolak-preset-btn" data-reason="Kuota bimbingan pada waktu tersebut sudah penuh.">Kuota bimbingan sudah penuh</button>
+            <button type="button" class="tolak-preset-btn" data-reason="Silakan ajukan ulang pada slot jadwal lain yang tersedia.">Ajukan ulang pada slot lain</button>
+            <button type="button" class="tolak-preset-btn" data-custom="1">Tulis Alasan Lainnya...</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="modalTolakInputAlasan" style="font-size: 12.5px; font-weight: 800; color: var(--c-text-heading); display: block; margin-bottom: 6px;">
+            Alasan Penolakan untuk Siswa <span style="color:#B42318; font-weight:800;">*</span>
+          </label>
+          <textarea name="alasan_tolak" id="modalTolakInputAlasan" rows="4" required minlength="5" maxlength="1000"
+            placeholder="Pilih salah satu alasan di atas atau tuliskan alasan penolakan secara spesifik (minimal 5 karakter)..."
+            style="width: 100%; padding: 12px 14px; border: 1.5px solid var(--c-border); border-radius: 8px; font-size: 13.5px; line-height: 1.5; font-family: inherit; resize: vertical; box-sizing: border-box;"></textarea>
+          <div style="font-size: 11.5px; color: var(--c-text-muted); margin-top: 4px;">
+            Alasan ini akan tersimpan di database dan ditampilkan kepada siswa pada halaman Riwayat Konsultasi.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-custom" style="padding: 14px 24px; border-top: 1.5px solid var(--c-border-light); display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn-secondary-link" data-close-modal="modalTolakBooking">Batal</button>
+        <button type="submit" class="btn-primary-action" style="background: #B42318; border-color: #B42318; padding: 9px 18px; font-weight: 700;">
+          Tolak Pengajuan
         </button>
       </div>
     </form>
