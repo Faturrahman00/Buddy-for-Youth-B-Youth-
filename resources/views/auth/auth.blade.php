@@ -690,7 +690,7 @@
       Swal.fire({
         icon: 'info',
         title: 'Pengaturan Ulang Kata Sandi',
-        html: '<div style="font-size:14px; color:#475569; line-height:1.6; text-align:left; padding:4px 0;"><p style="margin-bottom:10px;">Untuk menjaga keamanan data asesmen dan privasi bimbingan, pembaruan kata sandi diverifikasi melalui pihak sekolah.</p><p style="margin:0;">Silakan hubungi <strong>Admin B-Youth</strong> atau guru Bimbingan Konseling (BK) di sekolah Anda untuk mengatur ulang kata sandi akun Anda.</p></div>',
+        html: '<div style="font-size:14px; color:#475569; line-height:1.6; text-align:left; padding:4px 0;"><p style="margin-bottom:10px;">Untuk menjaga keamanan data asesmen dan privasi bimbingan, pembaruan kata sandi diverifikasi melalui pihak admin.</p><p style="margin:0;">Silakan hubungi <strong>Admin B-Youth</strong> untuk mengatur ulang kata sandi akun Anda.</p></div>',
         confirmButtonText: 'Saya Mengerti',
         confirmButtonColor: '#30618C',
         customClass: {
