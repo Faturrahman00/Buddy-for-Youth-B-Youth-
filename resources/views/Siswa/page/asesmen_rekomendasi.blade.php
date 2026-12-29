@@ -80,8 +80,8 @@
           <div class="raport-icon-circle">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           </div>
-          <div>
-            <div style="display:flex; align-items:center;">
+          <div class="raport-toggle-copy">
+            <div class="raport-title-heading-row">
               <h4>Kaitkan Nilai Rapor dengan Rekomendasi AI</h4>
               <span class="raport-badge-optional">Opsional</span>
             </div>
@@ -89,10 +89,10 @@
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; font-size:13.5px; color:var(--c-primary);">
-            <input type="checkbox" id="chkUseRaport" {{ !empty($raportGrades) ? 'checked' : '' }} style="width:18px; height:18px; accent-color:var(--c-primary); cursor:pointer;">
-            Sertakan Nilai Rapor
+        <div class="raport-toggle-check-wrap">
+          <label class="raport-toggle-checkbox-label">
+            <input type="checkbox" id="chkUseRaport" {{ !empty($raportGrades) ? 'checked' : '' }} style="width:18px; height:18px; accent-color:var(--c-primary); cursor:pointer; flex-shrink:0;">
+            <span>Sertakan Nilai Rapor</span>
           </label>
         </div>
       </div>
@@ -150,7 +150,7 @@
     </div>
 
     {{-- CTA Mulai --}}
-    <div style="display:flex; justify-content:flex-end;">
+    <div class="intro-cta-wrap">
       <button type="button" class="btn-start-asesmen" id="btnStartAsesmen">
         <span>Mulai Pengerjaan Asesmen</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -300,7 +300,7 @@
       </div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+    <div class="disclaimer-actions-row">
       <a href="{{ route('siswa.konsultasi') }}" class="btn-table-action outline" style="padding:12px 20px; font-weight:700;">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         Jadwalkan Konsultasi Psikolog
@@ -405,7 +405,7 @@
     </section>
 
     {{-- Footer Actions --}}
-    <div style="display:flex; justify-content:center; gap:16px; margin-top:20px; padding:24px; border-top:1px solid #E2E8F0;">
+    <div class="results-footer-actions">
       <button type="button" class="btn-asesmen-prev" id="btnRetakeAsesmen" style="padding:10px 24px; font-size:14px;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         Ulangi Pengerjaan Asesmen
